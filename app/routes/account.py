@@ -9,7 +9,7 @@ from ..extensions import db
 from ..models import Portfolio, User
 
 account_bp = Blueprint("account", __name__, url_prefix="/account")
-EMAIL_RE = re.compile(r"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 
 @account_bp.get("/")
