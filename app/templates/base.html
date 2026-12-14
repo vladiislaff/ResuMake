@@ -30,7 +30,7 @@
       <div class="collapse navbar-collapse" id="mainNavbar">
         <div class="navbar-nav ms-auto align-items-lg-center gap-lg-1 pt-3 pt-lg-0">
           {% if current_user.is_authenticated %}
-            <a class="nav-link rm-nav-link {{ 'active' if request.endpoint == 'main.dashboard' else '' }}" href="{{ url_for('main.dashboard') }}" {% if request.endpoint == 'main.dashboard' %}aria-current="page"{% endif %}>Личный кабинет</a>
+            <a class="nav-link rm-nav-link {{ 'active' if request.endpoint == 'main.dashboard' or (request.endpoint and (request.endpoint.startswith('resumes.') or request.endpoint.startswith('portfolio.'))) else '' }}" href="{{ url_for('main.dashboard') }}" {% if request.endpoint == 'main.dashboard' or (request.endpoint and (request.endpoint.startswith('resumes.') or request.endpoint.startswith('portfolio.'))) %}aria-current="page"{% endif %}>Личный кабинет</a>
             <a class="nav-link rm-nav-link {{ 'active' if request.endpoint == 'main.subscription' else '' }}" href="{{ url_for('main.subscription') }}" {% if request.endpoint == 'main.subscription' %}aria-current="page"{% endif %}>Подписка</a>
             <a class="nav-link rm-nav-link {{ 'active' if request.endpoint == 'account.settings' else '' }}" href="{{ url_for('account.settings') }}" {% if request.endpoint == 'account.settings' %}aria-current="page"{% endif %}>Аккаунт</a>
             {% if current_user.role == "admin" %}<a class="nav-link rm-nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('admin.') else '' }}" href="{{ url_for('admin.index') }}">Админка</a>{% endif %}
