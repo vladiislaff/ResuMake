@@ -67,10 +67,7 @@
         <h2 class="h4 mb-1">Содержание</h2>
         <p class="text-secondary small mb-0">Выбери раздел, чтобы перейти к его заполнению.</p>
       </div>
-      <span class="rm-content-count">{{ resume.sections|length }} / 7 разделов начато</span>
-    </div>
-    <div class="rm-progress-track mb-4" role="progressbar" aria-label="Заполненность резюме" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
-      <span style="width: 0%"></span>
+      <span class="rm-content-count">7 разделов</span>
     </div>
     <div class="row g-3">
       {% for item in section_items %}
@@ -108,6 +105,12 @@
     </div>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
       <span class="small text-secondary">Заполнено разделов: <strong class="text-body">{{ completed.total }} из 7</strong></span>
+      <span class="small text-secondary">{{ ((completed.total / 7) * 100)|round|int }}%</span>
+    </div>
+    <div class="rm-progress-track mt-2" role="progressbar" aria-label="Заполненность резюме" aria-valuemin="0" aria-valuemax="7" aria-valuenow="{{ completed.total }}">
+      <span style="width: {{ (completed.total / 7 * 100)|round|int }}%"></span>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
       <a class="btn btn-outline-primary btn-sm" href="{{ url_for('resumes.editor', resume_id=resume.id) }}">Открыть редактор целиком</a>
     </div>
   </div>
