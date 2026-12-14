@@ -14,7 +14,7 @@
         <h2 class="h5 mb-1">{{ _('Личные данные') }}</h2>
         <p class="text-secondary small mb-4">{{ _('Имя и email, которые используются в ResuMake.') }}</p>
         <form method="post" action="{{ url_for('account.update_profile') }}">
-        {{ csrf_token() }}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label" for="full_name">{{ _('Имя') }}</label>
             <input class="form-control" id="full_name" name="full_name" maxlength="160" value="{{ current_user.full_name or '' }}" autocomplete="name">
@@ -33,7 +33,7 @@
         <h2 class="h5 mb-1">{{ _('Изменить пароль') }}</h2>
         <p class="text-secondary small mb-4">{{ _('Для смены пароля сначала подтверди текущий.') }}</p>
         <form method="post" action="{{ url_for('account.update_password') }}">
-        {{ csrf_token() }}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label" for="current_password">{{ _('Текущий пароль') }}</label>
             <input class="form-control" type="password" id="current_password" name="current_password" required autocomplete="current-password">
@@ -59,7 +59,7 @@
         <h2 class="h5 text-danger mb-2">{{ _('Удаление аккаунта') }}</h2>
         <p class="text-secondary small">{{ _('Это действие необратимо. Будут удалены твои резюме, портфолио, проекты и история подписок.') }}</p>
         <form method="post" action="{{ url_for('account.delete_account') }}" onsubmit="return confirm('{{ _('Точно удалить аккаунт и все связанные данные? Это действие нельзя отменить.') }}');">
-        {{ csrf_token() }}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label" for="delete_password">{{ _('Текущий пароль') }}</label>
             <input class="form-control" type="password" id="delete_password" name="password" required autocomplete="current-password">
