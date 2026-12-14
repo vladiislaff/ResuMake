@@ -102,3 +102,32 @@ def test_logout_ends_session(client):
     response = client.post("/logout", follow_redirects=True)
     assert response.status_code == 200
     assert client.get("/dashboard").status_code == 302
+
+
+def test_language_switch_persists_and_translates_auth_pages(client):
+    russian = client.get("/login")
+    assert 'lang="ru"' in russian.get_data(as_text=True)
+    assert "Войти в ResuMake" in russian.get_data(as_text=True)
+
+    switched = client.post(
+        "/language/en",
+        headers={"Referer": "http://localhost/login"},
+        follow_redirects=True,
+    )
+    body = switched.get_data(as_text=True)
+    assert switched.status_code == 200
+    assert 'lang="en"' in body
+    assert "Log in to ResuMake" in body
+    assert "Welcome back" in body
+
+    register = client.get("/register")
+    register_body = register.get_data(as_text=True)
+    assert 'lang="en"' in register_body
+    assert "Create an account" in register_body
+
+
+def test_language_switch_ignores_unsupported_locale(client):
+    response = client.post("/language/fr", follow_redirects=True)
+    body = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'lang="ru"' in body
