@@ -78,3 +78,18 @@ def test_delete_account_removes_user_and_logs_out(client, app):
     assert client.get("/dashboard").status_code == 302
     with app.app_context():
         assert db.session.query(User).filter_by(email="account@example.com").one_or_none() is None
+
+def test_account_flash_messages_are_translated_to_english(client):
+    create_user(client)
+    client.post("/language/en")
+
+    response = client.post("/account/password", data={
+        "current_password": "wrong-password",
+        "new_password": "new-secure-pass",
+        "password_confirm": "new-secure-pass",
+    }, follow_redirects=True)
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "The current password is incorrect." in body
+    assert "Текущий пароль указан неверно." not in body
