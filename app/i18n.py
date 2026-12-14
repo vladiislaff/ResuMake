@@ -347,6 +347,8 @@ _EN_TRANSLATIONS = {
     "Настройки видимости сохранены.": "Visibility settings saved.",
     "Название резюме обновлено.": "Resume title updated.",
     "Резюме удалено.": "Resume deleted.",
+    "Копирование резюме доступно на тарифе Premium.": "Resume duplication is available on the Premium plan.",
+    "Копия резюме создана.": "Resume copy created.",
     "Выбери файл изображения.": "Choose an image file.",
     "Допустимы изображения PNG, JPG и WEBP.": "Only PNG, JPG, and WEBP images are allowed.",
     "Файл не похож на изображение указанного формата.": "The file does not appear to be a valid image in the selected format.",
