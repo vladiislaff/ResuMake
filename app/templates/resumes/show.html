@@ -4,9 +4,9 @@
 <div class="mb-4">
   <a class="text-decoration-none" href="{{ url_for('resumes.index') }}">← К моим резюме</a>
 </div>
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 rm-page-heading">
   <div>
-    <p class="text-secondary mb-1">{% if resume.status == "published" %}Опубликованное резюме{% else %}Черновик резюме{% endif %}</p>
+    <p class="eyebrow">{% if resume.status == "published" %}Опубликованное резюме{% else %}Черновик резюме{% endif %}</p>
     <h1 class="h2">{{ resume.title }}</h1>
     <p class="text-secondary">Создано {{ resume.created_at.strftime("%d.%m.%Y") }}</p>
     <p class="small text-secondary mb-0">Шаблон: {{ resume.template.name if resume.template else "не выбран" }}</p>
