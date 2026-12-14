@@ -306,6 +306,56 @@ def create():
     return render_template("resumes/form.html", resume=None, title="")
 
 
+@resumes_bp.post("/<int:resume_id>/copy")
+@login_required
+def copy_resume(resume_id):
+    source = get_owned_resume_or_404(resume_id)
+
+    if get_current_plan(current_user.id) != "premium":
+        flash(_("Копирование резюме доступно на тарифе Premium."), "warning")
+        return redirect(url_for("main.subscription"))
+
+    title_suffix = " (копия)"
+    title = f"{source.title[:160 - len(title_suffix)]}{title_suffix}"
+    duplicate = Resume(
+        user_id=current_user.id,
+        title=title,
+        template_id=source.template_id,
+        status="draft",
+        slug=None,
+    )
+    db.session.add(duplicate)
+    db.session.flush()
+
+    for source_section in source.sections:
+        content = dict(source_section.content or {})
+        if source_section.section_type == "personal":
+            photo = content.get("photo")
+            if isinstance(photo, str) and photo.startswith("upload:"):
+                filename = photo.removeprefix("upload:")
+                if Path(filename).name == filename:
+                    source_path = resume_upload_directory() / filename
+                    if source_path.is_file():
+                        extension = source_path.suffix.lower()
+                        copied_filename = f"{uuid4().hex}{extension}"
+                        (resume_upload_directory() / copied_filename).write_bytes(
+                            source_path.read_bytes()
+                        )
+                        content["photo"] = f"upload:{copied_filename}"
+
+        db.session.add(Section(
+            resume_id=duplicate.id,
+            section_type=source_section.section_type,
+            position=source_section.position,
+            content=content,
+            is_public=source_section.is_public,
+        ))
+
+    db.session.commit()
+    flash(_("Копия резюме создана."), "success")
+    return redirect(url_for("resumes.show", resume_id=duplicate.id))
+
+
 @resumes_bp.get("/<int:resume_id>/editor")
 @login_required
 def editor(resume_id):
