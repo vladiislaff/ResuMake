@@ -78,3 +78,26 @@ def test_subscription_page_requires_authentication(client):
 
     assert response.status_code == 302
     assert "/login" in response.headers["Location"]
+
+
+def test_user_can_switch_to_one_and_see_its_features(client, app):
+    register_and_login(client, "subscription-one@example.com")
+
+    response = client.post("/subscription/switch", data={"plan": "one"})
+
+    assert response.status_code == 302
+    with app.app_context():
+        subscription = db.session.query(Subscription).one()
+        assert subscription.plan == "one"
+        assert subscription.status == "active"
+        ends_at = subscription.ends_at
+        if ends_at.tzinfo is None:
+            ends_at = ends_at.replace(tzinfo=timezone.utc)
+        assert ends_at > utcnow()
+        assert ends_at <= utcnow() + timedelta(days=30, seconds=2)
+
+    page = client.get("/subscription").get_data(as_text=True)
+    assert "Текущий тариф" in page
+    assert "One" in page
+    assert "179 ₽" in page
+    assert "499 ₽" in page
