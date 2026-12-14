@@ -1,12 +1,11 @@
 import re
-from pathlib import Path
-
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, logout_user
 from sqlalchemy import func, select
 
 from ..extensions import db
 from ..models import Portfolio, User
+from ..storage import storage_directory
 
 account_bp = Blueprint("account", __name__, url_prefix="/account")
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
@@ -94,7 +93,7 @@ def delete_account():
     if portfolio:
         filenames = [portfolio.avatar_path]
         filenames.extend(item.image_path for item in portfolio.items)
-        upload_dir = Path(current_app.instance_path) / "portfolio_uploads"
+        upload_dir = storage_directory("portfolio")
         for filename in filenames:
             if filename and Path(filename).name == filename:
                 try:
