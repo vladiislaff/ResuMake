@@ -12,6 +12,7 @@ from sqlalchemy import select
 from werkzeug.utils import secure_filename
 
 from ..extensions import db
+from ..i18n import translate as _
 from ..models import Portfolio, PortfolioItem
 
 portfolio_bp = Blueprint("portfolio", __name__)
@@ -59,7 +60,7 @@ def save_image(file_storage):
     extension = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else ""
     expected_mimetype = ALLOWED_IMAGE_TYPES.get(extension)
     if expected_mimetype is None or file_storage.mimetype != expected_mimetype:
-        return None, "Допустимы изображения PNG, JPG и WEBP."
+        return None, _("Допустимы изображения PNG, JPG и WEBP.")
     signature = file_storage.stream.read(12)
     file_storage.stream.seek(0)
     valid_signature = (
@@ -68,7 +69,7 @@ def save_image(file_storage):
         or (extension == "webp" and signature.startswith(b"RIFF") and signature[8:12] == b"WEBP")
     )
     if not valid_signature:
-        return None, "Файл не похож на изображение указанного формата."
+        return None, _("Файл не похож на изображение указанного формата.")
     filename = f"{uuid4().hex}.{extension}"
     file_storage.save(upload_directory() / filename)
     return filename, None
@@ -135,13 +136,13 @@ def save_profile():
     bio = request.form.get("bio", "").strip()
     slug = normalize_slug(request.form.get("slug"))
     if len(full_name) > 160:
-        flash("Имя не должно превышать 160 символов.", "danger")
+        flash(_("Имя не должно превышать 160 символов."), "danger")
         return redirect(url_for("portfolio.manage"))
     if len(bio) > 3000:
-        flash("Описание не должно превышать 3000 символов.", "danger")
+        flash(_("Описание не должно превышать 3000 символов."), "danger")
         return redirect(url_for("portfolio.manage"))
     if slug is None:
-        flash("Адрес должен содержать 3–80 символов: латинские буквы, цифры и дефисы.", "danger")
+        flash(_("Адрес должен содержать 3–80 символов: латинские буквы, цифры и дефисы."), "danger")
         return redirect(url_for("portfolio.manage"))
 
     duplicate = db.session.scalar(
@@ -151,21 +152,21 @@ def save_profile():
         )
     )
     if duplicate is not None:
-        flash("Этот адрес портфолио уже занят.", "danger")
+        flash(_("Этот адрес портфолио уже занят."), "danger")
         return redirect(url_for("portfolio.manage"))
 
     links = {}
     for key in ("github", "linkedin", "website"):
         raw_value = request.form.get(key, "").strip()
         if raw_value and safe_url(raw_value) is None:
-            flash(f"Для ссылки {key} укажи полный адрес, начинающийся с https:// или http://.", "danger")
+            flash(_("Для ссылки {key} укажи полный адрес, начинающийся с https:// или http://.").format(key=key), "danger")
             return redirect(url_for("portfolio.manage"))
         links[key] = safe_url(raw_value)
 
     avatar_file = request.files.get("avatar")
     new_avatar, upload_error = save_image(avatar_file)
     if upload_error:
-        flash(upload_error, "danger")
+        flash(_(upload_error), "danger")
         return redirect(url_for("portfolio.manage"))
 
     current_user.full_name = full_name or None
@@ -180,7 +181,7 @@ def save_profile():
         delete_image(portfolio.avatar_path)
         portfolio.avatar_path = new_avatar
     db.session.commit()
-    flash("Данные портфолио сохранены.", "success")
+    flash(_("Данные портфолио сохранены."), "success")
     return redirect(url_for("portfolio.manage"))
 
 
@@ -192,13 +193,13 @@ def add_project():
     description = request.form.get("description", "").strip()
     url = request.form.get("url", "").strip()
     if not title or len(title) > 160:
-        flash("Название проекта обязательно и не должно превышать 160 символов.", "danger")
+        flash(_("Название проекта обязательно и не должно превышать 160 символов."), "danger")
         return redirect(url_for("portfolio.manage"))
     if len(description) > 3000:
-        flash("Описание проекта не должно превышать 3000 символов.", "danger")
+        flash(_("Описание проекта не должно превышать 3000 символов."), "danger")
         return redirect(url_for("portfolio.manage"))
     if url and safe_url(url) is None:
-        flash("Ссылка на проект должна начинаться с https:// или http://.", "danger")
+        flash(_("Ссылка на проект должна начинаться с https:// или http://."), "danger")
         return redirect(url_for("portfolio.manage"))
     image_file, upload_error = save_image(request.files.get("image"))
     if upload_error:
@@ -215,7 +216,7 @@ def add_project():
     )
     db.session.add(item)
     db.session.commit()
-    flash("Проект добавлен.", "success")
+    flash(_("Проект добавлен."), "success")
     return redirect(url_for("portfolio.manage"))
 
 
@@ -252,7 +253,7 @@ def edit_project(item_id):
         delete_image(item.image_path)
         item.image_path = new_image
     db.session.commit()
-    flash("Проект обновлён.", "success")
+    flash(_("Проект обновлён."), "success")
     return redirect(url_for("portfolio.manage"))
 
 
@@ -264,7 +265,7 @@ def delete_project(item_id):
     delete_image(item.image_path)
     db.session.delete(item)
     db.session.commit()
-    flash("Проект удалён.", "success")
+    flash(_("Проект удалён."), "success")
     return redirect(url_for("portfolio.manage"))
 
 
@@ -273,11 +274,11 @@ def delete_project(item_id):
 def publish():
     portfolio = get_or_create_portfolio()
     if not portfolio.slug:
-        flash("Сначала сохрани адрес портфолио.", "warning")
+        flash(_("Сначала сохрани адрес портфолио."), "warning")
         return redirect(url_for("portfolio.manage"))
     portfolio.is_published = True
     db.session.commit()
-    flash("Портфолио опубликовано.", "success")
+    flash(_("Портфолио опубликовано."), "success")
     return redirect(url_for("portfolio.manage"))
 
 
@@ -287,7 +288,7 @@ def unpublish():
     portfolio = get_or_create_portfolio()
     portfolio.is_published = False
     db.session.commit()
-    flash("Портфолио снято с публикации.", "success")
+    flash(_("Портфолио снято с публикации."), "success")
     return redirect(url_for("portfolio.manage"))
 
 
