@@ -19,6 +19,7 @@
         </div>
         {% if resume.status == "published" %}
         <form method="post" action="{{ url_for('admin.hide_resume', resume_id=resume.id) }}" onsubmit="return confirm({{ _('Скрыть это резюме?')|tojson }});">
+        {{ csrf_token() }}
           <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Скрыть') }}</button>
         </form>
         {% endif %}
@@ -34,6 +35,7 @@
     <p class="text-secondary small">{{ _("Опубликовано") if portfolio.is_published else _("Черновик") }} · {{ _('проектов:') }} {{ portfolio.items|length }}</p>
     {% if portfolio.is_published %}
     <form method="post" action="{{ url_for('admin.hide_portfolio', portfolio_id=portfolio.id) }}" onsubmit="return confirm({{ _('Скрыть портфолио?')|tojson }});">
+        {{ csrf_token() }}
       <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Скрыть портфолио') }}</button>
     </form>
     {% endif %}
