@@ -28,6 +28,7 @@
             <button class="btn btn-outline-warning btn-sm" type="button" disabled>{{ _('Нужен Premium') }}</button>
           {% else %}
             <form method="post" action="{{ url_for('resumes.select_template', resume_id=resume.id, template_id=template.id) }}">
+              {{ csrf_token() }}
               <button class="btn btn-primary btn-sm" type="submit">{% if resume.template_id == template.id %}{{ _('Выбран') }}{% else %}{{ _('Использовать') }}{% endif %}</button>
             </form>
           {% endif %}
