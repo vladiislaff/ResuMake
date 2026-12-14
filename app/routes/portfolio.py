@@ -165,6 +165,7 @@ def save_profile():
     portfolio.social_links = links
     if request.form.get("remove_avatar") == "1":
         delete_image(portfolio.avatar_path)
+        delete_image(new_avatar)
         portfolio.avatar_path = None
     elif new_avatar:
         delete_image(portfolio.avatar_path)
@@ -236,6 +237,7 @@ def edit_project(item_id):
     item.url = safe_url(url)
     if request.form.get("remove_image") == "1":
         delete_image(item.image_path)
+        delete_image(new_image)
         item.image_path = None
     elif new_image:
         delete_image(item.image_path)
