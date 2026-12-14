@@ -191,7 +191,7 @@ def test_section_save_rejects_unknown_type_and_non_object_content(client, app):
         resume_id = db.session.query(Resume).one().id
 
     unknown_type = client.put(
-        f"/resumes/{resume_id}/sections/personal",
+        f"/resumes/{resume_id}/sections/certifications",
         json={"content": {"full_name": "Иван Иванов"}},
     )
     assert unknown_type.status_code == 400
