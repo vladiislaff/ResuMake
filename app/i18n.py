@@ -177,7 +177,7 @@ _EN_TRANSLATIONS = {
     "Обновляю фотографию...": "Updating photo...",
     "Не удалось загрузить фотографию.": "Could not upload photo.",
     "Фотография загружена.": "Photo uploaded.",
-    "Фотография удалена.": "Photo removed."
+    "Фотография удалена.": "Photo removed.",
     "К моим резюме": "Back to my resumes",
     "Публичное резюме": "Public resume",
     "Ваше резюме": "Your resume",
