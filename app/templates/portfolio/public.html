@@ -1,42 +1,42 @@
 {% extends "base.html" %}
-{% block title %}Портфолио — {{ portfolio.user.full_name or portfolio.user.email }}{% endblock %}
+{% block title %}{{ _('Портфолио') }} — {{ portfolio.user.full_name or portfolio.user.email }}{% endblock %}
 {% block content %}
 <div class="mx-auto" style="max-width: 900px;">
   <header class="rm-public-header mb-4">
     {% if avatar_url %}
-      <img src="{{ avatar_url }}" alt="Аватар {{ portfolio.user.full_name or portfolio.user.email }}" class="rounded-circle border mb-3" style="width: 128px; height: 128px; object-fit: cover;">
+      <img src="{{ avatar_url }}" alt="{{ _('Аватар') }} {{ portfolio.user.full_name or portfolio.user.email }}" class="rounded-circle border mb-3" style="width: 128px; height: 128px; object-fit: cover;">
     {% endif %}
-    <p class="small text-uppercase fw-bold mb-2" style="color:#c8bbff;letter-spacing:.1em">Портфолио</p>
+    <p class="small text-uppercase fw-bold mb-2" style="color:#c8bbff;letter-spacing:.1em">{{ _('Портфолио') }}</p>
     <h1 class="display-5 fw-bold">{{ portfolio.user.full_name or portfolio.user.email }}</h1>
     {% if portfolio.bio %}<p class="lead mb-3" style="color:#e0e1ec;white-space: pre-line;">{{ portfolio.bio }}</p>{% endif %}
     <div class="d-flex flex-wrap gap-3">
-      {% for key, label in [("github", "GitHub"), ("linkedin", "LinkedIn"), ("website", "Личный сайт")] %}
+      {% for key, label in [("github", "GitHub"), ("linkedin", "LinkedIn"), ("website", _('Личный сайт'))] %}
         {% if social_links[key] %}<a href="{{ social_links[key] }}" target="_blank" rel="noopener">{{ label }}</a>{% endif %}
       {% endfor %}
     </div>
   </header>
 
   <section>
-    <h2 class="h3 mb-3">Проекты</h2>
+    <h2 class="h3 mb-3">{{ _('Проекты') }}</h2>
     {% if portfolio.items %}
       <div class="row g-3">
         {% for item in portfolio.items %}
           <div class="col-md-6">
             <article class="card h-100">
               {% if project_image_urls[item.id] %}
-                <img src="{{ project_image_urls[item.id] }}" class="card-img-top" alt="Изображение проекта {{ item.title }}" style="max-height: 240px; object-fit: cover;">
+                <img src="{{ project_image_urls[item.id] }}" class="card-img-top" alt="{{ _('Изображение проекта') }} {{ item.title }}" style="max-height: 240px; object-fit: cover;">
               {% endif %}
               <div class="card-body">
                 <h3 class="h5">{{ item.title }}</h3>
                 {% if item.description %}<p class="text-secondary" style="white-space: pre-line;">{{ item.description }}</p>{% endif %}
-                {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">Открыть проект ↗</a>{% endif %}
+                {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ _('Открыть проект ↗') }}</a>{% endif %}
               </div>
             </article>
           </div>
         {% endfor %}
       </div>
     {% else %}
-      <p class="text-secondary">Проекты пока не добавлены.</p>
+      <p class="text-secondary">{{ _('Проекты пока не добавлены.') }}</p>
     {% endif %}
   </section>
 </div>
