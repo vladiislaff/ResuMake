@@ -29,6 +29,8 @@ _RU_TRANSLATIONS = {
 
 _EN_TRANSLATIONS = {
     "Личный кабинет": "Dashboard",
+    "Привет,": "Hello,",
+    "ResuMake — резюме, которое работает на тебя": "ResuMake — resumes that work for you",
     "Рабочее пространство": "Workspace",
     "Мои резюме": "My resumes",
     "Создавай и редактируй свои резюме.": "Create and edit your resumes.",
