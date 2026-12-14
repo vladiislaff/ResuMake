@@ -674,3 +674,31 @@ def test_one_plan_unlocks_premium_template_and_custom_slug(client, app):
     assert published.status_code == 302
     with app.app_context():
         assert db.session.get(Resume, resume_id).slug == "one-custom-address"
+
+
+def test_one_user_pdf_export_has_no_branding(client, app, monkeypatch):
+    client.post("/register", data={
+        "email": "pdf-one@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "One PDF"})
+
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+        db.session.add(Subscription(
+            user_id=resume.user_id,
+            plan="one",
+            starts_at=utcnow(),
+            ends_at=utcnow() + timedelta(days=30),
+            status="active",
+        ))
+        db.session.commit()
+
+    captured = {}
+    install_fake_weasyprint(monkeypatch, captured)
+    response = client.get(f"/resumes/{resume_id}/export/pdf")
+
+    assert response.status_code == 200
+    assert "Создано в ResuMake" not in captured["html"]
