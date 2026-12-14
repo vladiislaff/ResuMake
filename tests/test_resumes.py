@@ -820,3 +820,107 @@ def test_resume_editor_has_no_preview_action_and_preview_returns_to_resume_list(
     preview = client.get(f"/resumes/{resume_id}/preview")
     assert preview.status_code == 200
     assert 'href="/resumes/"' in preview.get_data(as_text=True)
+
+
+def test_premium_user_can_copy_resume_with_sections_as_unpublished_draft(client, app):
+    from app.models import Section, Template
+
+    client.post("/register", data={
+        "email": "copy-resume@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Исходное резюме"})
+
+    with app.app_context():
+        source = db.session.query(Resume).one()
+        source_id = source.id
+        source_template_id = source.template_id
+        user_id = source.user_id
+        db.session.add(Subscription(
+            user_id=user_id,
+            plan="premium",
+            starts_at=utcnow(),
+            ends_at=utcnow() + timedelta(days=30),
+            status="active",
+        ))
+        db.session.add_all([
+            Section(
+                resume_id=source_id,
+                section_type="personal",
+                position=0,
+                content={"full_name": "Иван Иванов", "contacts": {"email": "ivan@example.com"}},
+                is_public=True,
+            ),
+            Section(
+                resume_id=source_id,
+                section_type="about",
+                position=1,
+                content={"text": "Описание для копирования"},
+                is_public=False,
+            ),
+        ])
+        source.status = "published"
+        source.slug = "source-resume"
+        db.session.commit()
+
+    response = client.post(f"/resumes/{source_id}/copy")
+    assert response.status_code == 302
+    assert "/resumes/" in response.headers["Location"]
+
+    with app.app_context():
+        resumes = db.session.query(Resume).order_by(Resume.id).all()
+        assert len(resumes) == 2
+        original, duplicate = resumes
+        assert original.id == source_id
+        assert duplicate.title == "Исходное резюме (копия)"
+        assert duplicate.template_id == source_template_id
+        assert duplicate.status == "draft"
+        assert duplicate.slug is None
+        assert duplicate.id != original.id
+
+        copied_sections = db.session.query(Section).filter_by(
+            resume_id=duplicate.id
+        ).order_by(Section.position).all()
+        assert [(item.section_type, item.position, item.is_public) for item in copied_sections] == [
+            ("personal", 0, True),
+            ("about", 1, False),
+        ]
+        assert copied_sections[0].content == {
+            "full_name": "Иван Иванов",
+            "contacts": {"email": "ivan@example.com"},
+        }
+        assert copied_sections[1].content == {"text": "Описание для копирования"}
+
+
+def test_non_premium_user_cannot_copy_resume(client, app):
+    client.post("/register", data={
+        "email": "copy-free@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Free resume"})
+    with app.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    response = client.post(f"/resumes/{resume_id}/copy")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/subscription")
+    with app.app_context():
+        assert db.session.query(Resume).count() == 1
+
+
+def test_resume_copy_action_is_shown_and_translated_to_english(client):
+    client.post("/register", data={
+        "email": "copy-ui@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Resume"})
+    client.post("/language/en")
+    response = client.get("/resumes/")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Copy" in body
+    assert "/copy" in body
