@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _('{{ _('Настройки аккаунта') }}') }} — ResuMake{% endblock %}
+{% block title %}{{ _('Настройки аккаунта') }} — ResuMake{% endblock %}
 {% block content %}
 <div class="mb-4">
   <p class="text-secondary mb-1">{{ _('Личный кабинет') }}</p>
@@ -12,7 +12,7 @@
     <section class="card border-0 shadow-sm mb-4">
       <div class="card-body p-4">
         <h2 class="h5 mb-1">{{ _('Личные данные') }}</h2>
-        <p class="text-secondary small mb-4">{{ _('{{ _('Имя') }} и email, которые используются в ResuMake.') }}</p>
+        <p class="text-secondary small mb-4">{{ _('Имя и email, которые используются в ResuMake.') }}</p>
         <form method="post" action="{{ url_for('account.update_profile') }}">
           <div class="mb-3">
             <label class="form-label" for="full_name">{{ _('Имя') }}</label>
