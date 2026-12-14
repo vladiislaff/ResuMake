@@ -58,6 +58,18 @@
     .rm-auth-card { border:1px solid var(--rm-border);border-radius:22px;background:#fff;box-shadow:0 18px 50px rgba(27,31,53,.08);padding:clamp(1.5rem,4vw,2.4rem); }
     .rm-auth-aside { border-radius:18px;background:radial-gradient(circle at 90% 10%,rgba(161,143,255,.3),transparent 30%),linear-gradient(145deg,#171e33,#34245e);color:white;padding:2rem; }
     .rm-section-card { border:1px solid var(--rm-border);border-radius:16px;background:#fff;padding:1.25rem; }
+    #section-navigation { position:sticky;top:92px;box-shadow:var(--rm-shadow); }
+    #section-navigation button { text-align:left;transition:background .18s ease,color .18s ease,padding .18s ease; }
+    #section-navigation button:hover { padding-left:1.2rem; }
+    [data-entry-row] { border:1px solid var(--rm-border)!important;border-radius:14px!important;background:#fbfaff;margin-bottom:1rem!important; }
+    .rm-plan-card { height:100%;transition:transform .22s ease,box-shadow .22s ease; }
+    .rm-plan-card:hover { transform:translateY(-5px);box-shadow:0 18px 38px rgba(27,31,53,.1); }
+    .rm-plan-card.is-current { border:2px solid #8e7ae8;box-shadow:0 12px 30px rgba(101,73,220,.12); }
+    .rm-plan-card.is-featured { background:linear-gradient(180deg,#fff 0%,#f8f6ff 100%);border-color:#d9d0ff; }
+    .rm-plan-label { display:inline-flex;align-items:center;border-radius:999px;background:#f0edff;color:var(--rm-accent);padding:.35rem .7rem;font-size:.75rem;font-weight:800;letter-spacing:.04em; }
+    .rm-public-header a { color:#e4ddff;text-decoration:none;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:.45rem .8rem; }
+    .rm-public-header a:hover { background:rgba(255,255,255,.12);color:#fff; }
+    .resume-preview-toolbar { border:1px solid var(--rm-border);border-radius:16px;background:#fff;padding:1rem 1.2rem;box-shadow:var(--rm-shadow); }
     .rm-public-header { border-radius:22px;background:radial-gradient(circle at 90% 10%,rgba(161,143,255,.22),transparent 30%),linear-gradient(135deg,#171e33,#34245e);color:white;padding:clamp(1.5rem,4vw,3rem); }
     footer { background:rgba(255,255,255,.86)!important; }
     @media (max-width:767.98px) { main.container { padding-top:1.75rem!important; } .card { border-radius:15px; } .rm-nav-link.active::after { display:none; } }
