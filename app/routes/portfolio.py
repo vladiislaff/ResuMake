@@ -14,6 +14,7 @@ from werkzeug.utils import secure_filename
 from ..extensions import db
 from ..i18n import translate as _
 from ..models import Portfolio, PortfolioItem
+from ..storage import storage_directory
 
 portfolio_bp = Blueprint("portfolio", __name__)
 
@@ -48,9 +49,7 @@ def normalize_slug(value):
 
 
 def upload_directory():
-    path = Path(current_app.instance_path) / "portfolio_uploads"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    return storage_directory("portfolio")
 
 
 def save_image(file_storage):
