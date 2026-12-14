@@ -9,6 +9,7 @@ def storage_directory(category):
         raise ValueError("Unsupported upload category.")
 
     root = Path(current_app.config["UPLOAD_FOLDER"]).expanduser()
-    path = root / category
+    directory_name = "resume_uploads" if category == "resume" else "portfolio_uploads"
+    path = root / directory_name
     path.mkdir(parents=True, exist_ok=True)
     return path
