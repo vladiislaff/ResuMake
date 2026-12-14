@@ -95,7 +95,6 @@
                   <strong>{{ item.title }}</strong>
                   <small>{% if item.url %}Есть ссылка на проект{% else %}Ссылка не добавлена{% endif %}</small>
                 </span>
-                <span class="rm-project-edit-label">Редактировать</span>
                 <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
               </summary>
               <div class="rm-project-edit-body">
@@ -126,15 +125,21 @@
                       </div>
                     {% endif %}
                   </div>
-                  <div class="d-flex flex-wrap gap-2 mt-3">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
                     <button class="btn btn-primary btn-sm" type="submit">Сохранить изменения</button>
+                    <div class="dropdown">
+                      <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Дополнительные действия с проектом">⋯</button>
+                      <ul class="dropdown-menu rm-project-menu">
+                        <li>
+                          <button class="dropdown-item text-danger" type="submit" form="delete-project-{{ item.id }}">Удалить проект</button>
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                 </form>
               </div>
             </details>
-            <form method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить этот проект?');">
-              <button class="btn btn-outline-danger btn-sm rm-project-delete" type="submit" aria-label="Удалить проект {{ item.title }}">Удалить</button>
-            </form>
+            <form id="delete-project-{{ item.id }}" method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить этот проект?');"></form>
           </div>
         {% endfor %}
       </div>
