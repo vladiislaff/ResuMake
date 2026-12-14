@@ -13,6 +13,7 @@ from werkzeug.utils import secure_filename
 from ..extensions import db
 from ..i18n import get_locale, translate as _
 from ..models import Export, Resume, Section, Subscription, Template, utcnow
+from ..storage import storage_directory
 from .main import get_current_plan
 
 resumes_bp = Blueprint("resumes", __name__, url_prefix="/resumes")
@@ -56,9 +57,7 @@ RESUME_IMAGE_TYPES = {
 
 
 def resume_upload_directory():
-    path = Path(current_app.instance_path) / "resume_uploads"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    return storage_directory("resume")
 
 
 def save_resume_photo(file_storage):
