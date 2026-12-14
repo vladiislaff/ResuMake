@@ -5,6 +5,7 @@
   <div class="col-md-7 col-lg-5"><div class="rm-auth-card">
     <div class="text-center mb-4"><div class="rm-empty-icon">↗</div><p class="small fw-bold text-uppercase mb-2" style="color:var(--rm-accent)">{{ _('Welcome back') }}</p><h1 class="h2 mb-2">{{ _('Log in to ResuMake') }}</h1><p class="text-secondary mb-0">{{ _('Continue building your professional profile.') }}</p></div>
     <form method="post" novalidate>
+        {{ csrf_token() }}
       <div class="mb-3">
         <label for="email" class="form-label">Email</label>
         <input class="form-control" type="email" id="email" name="email" required
