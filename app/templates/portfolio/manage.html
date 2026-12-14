@@ -1,51 +1,51 @@
 {% extends "base.html" %}
-{% block title %}Моё портфолио — ResuMake{% endblock %}
+{% block title %}{{ _('Моё портфолио') }} — ResuMake{% endblock %}
 {% block content %}
 <div class="mb-4 rm-page-heading">
-  <a class="text-decoration-none" href="{{ url_for('main.dashboard') }}">← В личный кабинет</a>
-  <p class="eyebrow mt-3">Портфолио</p>
-  <h1 class="h2">Моё портфолио</h1>
-  <p class="text-secondary mb-0">Управляй профилем, проектами и публикацией в одном месте.</p>
+  <a class="text-decoration-none" href="{{ url_for('main.dashboard') }}">{{ _('← В личный кабинет') }}</a>
+  <p class="eyebrow mt-3">{{ _('Портфолио') }}</p>
+  <h1 class="h2">{{ _('Моё портфолио') }}</h1>
+  <p class="text-secondary mb-0">{{ _('Управляй профилем, проектами и публикацией в одном месте.') }}</p>
 </div>
 
 <details class="rm-disclosure mb-3">
   <summary class="rm-disclosure-summary">
     <span class="rm-disclosure-icon" aria-hidden="true">◉</span>
     <span class="rm-disclosure-heading">
-      <strong>Основная информация</strong>
-      <small>Имя, фотография, описание и контакты</small>
+      <strong>{{ _('Основная информация') }}</strong>
+      <small>{{ _('Имя, фотография, описание и контакты') }}</small>
     </span>
-    {% if portfolio.slug %}<span class="badge text-bg-success me-2">Профиль заполнен</span>{% else %}<span class="badge text-bg-secondary me-2">Не настроен</span>{% endif %}
+    {% if portfolio.slug %}<span class="badge text-bg-success me-2">{{ _('Профиль заполнен') }}</span>{% else %}<span class="badge text-bg-secondary me-2">{{ _('Не настроен') }}</span>{% endif %}
     <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
   </summary>
   <div class="rm-disclosure-body">
     <form method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.save_profile') }}">
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label" for="portfolio-name">Имя и фамилия</label>
+          <label class="form-label" for="portfolio-name">{{ _('Имя и фамилия') }}</label>
           <input class="form-control" id="portfolio-name" name="full_name" maxlength="160" value="{{ current_user.full_name or '' }}">
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="portfolio-avatar">Фотография профиля</label>
+          <label class="form-label" for="portfolio-avatar">{{ _('Фотография профиля') }}</label>
           <input class="form-control" id="portfolio-avatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-          <div class="form-text">PNG, JPG или WEBP. Максимум 5 МБ.</div>
+          <div class="form-text">{{ _('PNG, JPG или WEBP. Максимум 5 МБ.') }}</div>
         </div>
         {% if portfolio.avatar_path %}
           <div class="col-12 d-flex align-items-center gap-3">
-            <img src="{{ url_for('portfolio.uploaded_image', filename=portfolio.avatar_path) }}" alt="Аватар" class="rm-portfolio-avatar">
+            <img src="{{ url_for('portfolio.uploaded_image', filename=portfolio.avatar_path) }}" alt="{{ _('Аватар') }}" class="rm-portfolio-avatar">
             <div class="form-check">
               <input class="form-check-input" type="checkbox" id="remove-avatar" name="remove_avatar" value="1">
-              <label class="form-check-label" for="remove-avatar">Удалить фотографию</label>
+              <label class="form-check-label" for="remove-avatar">{{ _('Удалить фотографию') }}</label>
             </div>
           </div>
         {% endif %}
         <div class="col-12">
-          <label class="form-label" for="portfolio-bio">О себе</label>
+          <label class="form-label" for="portfolio-bio">{{ _('О себе') }}</label>
           <textarea class="form-control" id="portfolio-bio" name="bio" rows="4" maxlength="3000">{{ portfolio.bio or '' }}</textarea>
-          <div class="form-text">До 3000 символов.</div>
+          <div class="form-text">{{ _('До 3000 символов.') }}</div>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="portfolio-slug">Адрес портфолио</label>
+          <label class="form-label" for="portfolio-slug">{{ _('Адрес портфолио') }}</label>
           <div class="input-group">
             <span class="input-group-text">/p/</span>
             <input class="form-control" id="portfolio-slug" name="slug" required minlength="3" maxlength="80" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" value="{{ portfolio.slug or '' }}" placeholder="ivan-ivanov">
@@ -60,11 +60,11 @@
           <input class="form-control" id="portfolio-linkedin" name="linkedin" type="url" value="{{ (portfolio.social_links or {}).get('linkedin') or '' }}" placeholder="https://linkedin.com/in/...">
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="portfolio-website">Личный сайт</label>
+          <label class="form-label" for="portfolio-website">{{ _('Личный сайт') }}</label>
           <input class="form-control" id="portfolio-website" name="website" type="url" value="{{ (portfolio.social_links or {}).get('website') or '' }}" placeholder="https://example.com">
         </div>
       </div>
-      <button class="btn btn-primary mt-3" type="submit">Сохранить профиль</button>
+      <button class="btn btn-primary mt-3" type="submit">{{ _('Сохранить профиль') }}</button>
     </form>
   </div>
 </details>
@@ -73,11 +73,11 @@
   <summary class="rm-disclosure-summary">
     <span class="rm-disclosure-icon" aria-hidden="true">▤</span>
     <span class="rm-disclosure-heading">
-      <strong>Проекты</strong>
-      <small>Добавляй работы и управляй уже созданными</small>
+      <strong>{{ _('Проекты') }}</strong>
+      <small>{{ _('Добавляй работы и управляй уже созданными') }}</small>
     </span>
     {% set project_count = portfolio.items|length %}
-    <span class="rm-content-count me-2">{{ project_count }} {% if project_count % 10 == 1 and project_count % 100 != 11 %}проект{% elif project_count % 10 in [2, 3, 4] and project_count % 100 not in [12, 13, 14] %}проекта{% else %}проектов{% endif %}</span>
+    <span class="rm-content-count me-2">{{ _('Проектов:') }} {{ project_count }}</span>
     <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
   </summary>
   <div class="rm-disclosure-body">
@@ -94,7 +94,7 @@
                 {% endif %}
                 <span class="rm-project-summary-copy">
                   <strong>{{ item.title }}</strong>
-                  <small>{% if item.url %}Есть ссылка на проект{% else %}Ссылка не добавлена{% endif %}</small>
+                  <small>{% if item.url %}{{ _('Есть ссылка на проект') }}{% else %}{{ _('Ссылка не добавлена') }}{% endif %}</small>
                 </span>
                 <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
               </summary>
@@ -102,70 +102,70 @@
                 <form method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.edit_project', item_id=item.id) }}">
                   <div class="row g-3">
                     <div class="col-md-6">
-                      <label class="form-label" for="project-title-{{ item.id }}">Название</label>
+                      <label class="form-label" for="project-title-{{ item.id }}">{{ _('Название') }}</label>
                       <input class="form-control" id="project-title-{{ item.id }}" name="title" maxlength="160" required value="{{ item.title }}">
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label" for="project-url-{{ item.id }}">Ссылка</label>
+                      <label class="form-label" for="project-url-{{ item.id }}">{{ _('Ссылка') }}</label>
                       <input class="form-control" id="project-url-{{ item.id }}" name="url" type="url" value="{{ item.url or '' }}" placeholder="https://...">
                     </div>
                     <div class="col-12">
-                      <label class="form-label" for="project-description-{{ item.id }}">Описание</label>
+                      <label class="form-label" for="project-description-{{ item.id }}">{{ _('Описание') }}</label>
                       <textarea class="form-control" id="project-description-{{ item.id }}" name="description" rows="4" maxlength="3000">{{ item.description or '' }}</textarea>
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label" for="project-image-{{ item.id }}">Новое изображение</label>
+                      <label class="form-label" for="project-image-{{ item.id }}">{{ _('Новое изображение') }}</label>
                       <input class="form-control" id="project-image-{{ item.id }}" name="image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
                     </div>
                     {% if item.image_path %}
                       <div class="col-md-6 d-flex align-items-end">
                         <div class="form-check mb-2">
                           <input class="form-check-input" type="checkbox" id="remove-image-{{ item.id }}" name="remove_image" value="1">
-                          <label class="form-check-label" for="remove-image-{{ item.id }}">Удалить изображение</label>
+                          <label class="form-check-label" for="remove-image-{{ item.id }}">{{ _('Удалить изображение') }}</label>
                         </div>
                       </div>
                     {% endif %}
                   </div>
                   <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-                    <button class="btn btn-primary btn-sm" type="submit">Сохранить изменения</button>
-                    <button class="btn btn-outline-danger btn-sm" type="submit" form="delete-project-{{ item.id }}">Удалить проект</button>
+                    <button class="btn btn-primary btn-sm" type="submit">{{ _('Сохранить изменения') }}</button>
+                    <button class="btn btn-outline-danger btn-sm" type="submit" form="delete-project-{{ item.id }}">{{ _('Удалить проект') }}</button>
                   </div>
                 </form>
               </div>
             </details>
-            <form id="delete-project-{{ item.id }}" method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить этот проект?');"></form>
+            <form id="delete-project-{{ item.id }}" method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm({{ _('Удалить этот проект?')|tojson }});"></form>
           </div>
         {% endfor %}
       </div>
     {% else %}
       <div class="rm-portfolio-empty mb-3">
-        <strong>Пока нет проектов</strong>
-        <p class="text-secondary small mb-0">Добавь первый проект, чтобы показать свои работы.</p>
+        <strong>{{ _('Пока нет проектов') }}</strong>
+        <p class="text-secondary small mb-0">{{ _('Добавь первый проект, чтобы показать свои работы.') }}</p>
       </div>
     {% endif %}
 
     <details class="rm-add-project mt-3">
-      <summary><span>＋ Добавить проект</span><span class="rm-disclosure-chevron" aria-hidden="true">⌄</span></summary>
+      <summary><span>＋ {{ _('Добавить проект') }}</span><span class="rm-disclosure-chevron" aria-hidden="true">⌄</span></summary>
       <form class="pt-3" method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.add_project') }}">
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label" for="project-title">Название</label>
+            <label class="form-label" for="project-title">{{ _('Название') }}</label>
             <input class="form-control" id="project-title" name="title" maxlength="160" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="project-url">Ссылка на проект</label>
+            <label class="form-label" for="project-url">{{ _('Ссылка на проект') }}</label>
             <input class="form-control" id="project-url" name="url" type="url" placeholder="https://...">
           </div>
           <div class="col-12">
-            <label class="form-label" for="project-description">Описание</label>
+            <label class="form-label" for="project-description">{{ _('Описание') }}</label>
             <textarea class="form-control" id="project-description" name="description" rows="4" maxlength="3000"></textarea>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="project-image">Изображение проекта</label>
+            <label class="form-label" for="project-image">{{ _('Изображение проекта') }}</label>
             <input class="form-control" id="project-image" name="image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
           </div>
         </div>
-        <button class="btn btn-primary mt-3" type="submit">Добавить проект</button>
+        <button class="btn btn-primary mt-3" type="submit">{{ _('Добавить проект') }}</button>
       </form>
     </details>
   </div>
@@ -175,27 +175,27 @@
   <summary class="rm-disclosure-summary">
     <span class="rm-disclosure-icon" aria-hidden="true">↗</span>
     <span class="rm-disclosure-heading">
-      <strong>Публикация</strong>
-      <small>{% if portfolio.is_published %}Портфолио доступно по публичной ссылке{% else %}Портфолио пока видно только вам{% endif %}</small>
+      <strong>{{ _('Публикация') }}</strong>
+      <small>{% if portfolio.is_published %}{{ _('Портфолио доступно по публичной ссылке') }}{% else %}{{ _('Портфолио пока видно только вам') }}{% endif %}</small>
     </span>
-    {% if portfolio.is_published %}<span class="badge text-bg-success me-2">Опубликовано</span>{% else %}<span class="badge text-bg-secondary me-2">Не опубликовано</span>{% endif %}
+    {% if portfolio.is_published %}<span class="badge text-bg-success me-2">{{ _('Опубликовано') }}</span>{% else %}<span class="badge text-bg-secondary me-2">{{ _('Не опубликовано') }}</span>{% endif %}
     <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
   </summary>
   <div class="rm-disclosure-body">
     {% if portfolio.is_published %}
       <div class="rm-public-url mb-3">
-        <div class="small text-secondary mb-1">Публичная ссылка</div>
+        <div class="small text-secondary mb-1">{{ _('Публичная ссылка') }}</div>
         <a href="{{ url_for('portfolio.public_portfolio', slug=portfolio.slug, _external=True) }}" target="_blank" rel="noopener">{{ url_for('portfolio.public_portfolio', slug=portfolio.slug, _external=True) }}</a>
       </div>
       <form method="post" action="{{ url_for('portfolio.unpublish') }}">
-        <button class="btn btn-outline-danger btn-sm" type="submit">Снять с публикации</button>
+        <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Снять с публикации') }}</button>
       </form>
     {% else %}
-      <p class="text-secondary small mb-3">После публикации портфолио станет доступно всем по адресу /p/{{ portfolio.slug or 'username' }}.</p>
+      <p class="text-secondary small mb-3">{{ _('После публикации портфолио станет доступно всем по адресу') }} /p/{{ portfolio.slug or 'username' }}.</p>
       <form method="post" action="{{ url_for('portfolio.publish') }}">
-        <button class="btn btn-primary btn-sm" type="submit" {% if not portfolio.slug %}disabled{% endif %}>Опубликовать портфолио</button>
+        <button class="btn btn-primary btn-sm" type="submit" {% if not portfolio.slug %}disabled{% endif %}>{{ _('Опубликовать портфолио') }}</button>
       </form>
-      {% if not portfolio.slug %}<p class="form-text mt-2">Сначала укажи адрес в основной информации.</p>{% endif %}
+      {% if not portfolio.slug %}<p class="form-text mt-2">{{ _('Сначала укажи адрес в основной информации.') }}</p>{% endif %}
     {% endif %}
   </div>
 </details>
