@@ -1,5 +1,9 @@
+import sys
+from datetime import timedelta
+from types import SimpleNamespace
+
 from app.extensions import db
-from app.models import Resume, User
+from app.models import Export, Resume, Subscription, User, utcnow
 
 
 def create_user(email):
@@ -315,3 +319,116 @@ def test_about_section_accepts_exactly_1000_characters(client):
     assert response.status_code == 201
     assert response.json["content"]["text"] == text_value
 
+
+
+
+def install_fake_weasyprint(monkeypatch, captured):
+    class FakeCSS:
+        def __init__(self, filename=None, string=None):
+            self.filename = filename
+            self.string = string
+
+    class FakeHTML:
+        def __init__(self, string, base_url=None):
+            captured["html"] = string
+            captured["base_url"] = base_url
+
+        def write_pdf(self, stylesheets):
+            captured["stylesheets"] = stylesheets
+            return b"%PDF-1.7 fake-pdf"
+
+    monkeypatch.setitem(
+        sys.modules,
+        "weasyprint",
+        SimpleNamespace(HTML=FakeHTML, CSS=FakeCSS),
+    )
+
+
+def test_free_user_can_export_pdf_with_branding(client, app, monkeypatch):
+    client.post("/register", data={
+        "email": "pdf-free@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Резюме для PDF"})
+
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+
+    client.put(
+        f"/resumes/{resume_id}/sections/personal",
+        json={"content": {"full_name": "Иван Иванов"}},
+    )
+    client.put(
+        f"/resumes/{resume_id}/sections/skills",
+        json={"content": {"items": ["Python", "Flask"]}},
+    )
+
+    captured = {}
+    install_fake_weasyprint(monkeypatch, captured)
+    response = client.get(f"/resumes/{resume_id}/export/pdf")
+
+    assert response.status_code == 200
+    assert response.mimetype == "application/pdf"
+    assert response.data.startswith(b"%PDF")
+    assert "Создано в ResuMake" in captured["html"]
+    assert "Иван Иванов" in captured["html"]
+    assert "Python" in captured["html"]
+    assert len(captured["stylesheets"]) == 2
+
+    with app.app_context():
+        export = db.session.query(Export).one()
+        assert export.resume_id == resume_id
+        assert export.format == "pdf"
+
+
+def test_premium_pdf_export_has_no_branding(client, app, monkeypatch):
+    client.post("/register", data={
+        "email": "pdf-premium@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Premium PDF"})
+
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+        db.session.add(Subscription(
+            user_id=resume.user_id,
+            plan="premium",
+            starts_at=utcnow(),
+            ends_at=utcnow() + timedelta(days=30),
+            status="active",
+        ))
+        db.session.commit()
+
+    captured = {}
+    install_fake_weasyprint(monkeypatch, captured)
+    response = client.get(f"/resumes/{resume_id}/export/pdf")
+
+    assert response.status_code == 200
+    assert "Создано в ResuMake" not in captured["html"]
+    with app.app_context():
+        assert db.session.query(Export).count() == 1
+
+
+def test_user_cannot_export_another_users_resume(client, app):
+    client.post("/register", data={
+        "email": "pdf-owner@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/logout")
+
+    with app.app_context():
+        other = create_user("pdf-other@example.com")
+        resume = Resume(user_id=other.id, title="Чужое резюме")
+        db.session.add(resume)
+        db.session.commit()
+        resume_id = resume.id
+
+    login(client, "pdf-owner@example.com")
+    response = client.get(f"/resumes/{resume_id}/export/pdf")
+
+    assert response.status_code == 404
