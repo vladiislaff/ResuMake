@@ -95,6 +95,14 @@ def save_section(resume_id, section_type):
     if not isinstance(payload, dict) or not isinstance(payload.get("content"), dict):
         return jsonify(error="Поле content должно содержать JSON-объект."), 400
 
+    content = payload["content"]
+    if section_type == "about":
+        about_text = content.get("text", "")
+        if not isinstance(about_text, str):
+            return jsonify(error="Поле «О себе» должно быть текстом."), 400
+        if len(about_text) > 1000:
+            return jsonify(error="Раздел «О себе» не должен превышать 1000 символов."), 400
+
     section = db.session.scalar(
         select(Section).where(
             Section.resume_id == resume.id,
