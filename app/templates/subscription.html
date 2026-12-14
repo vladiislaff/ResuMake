@@ -40,6 +40,7 @@
           <li>{{ _('PDF с отметкой ResuMake') }}</li>
         </ul>
         <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
+        {{ csrf_token() }}
           <input type="hidden" name="plan" value="free">
           <button class="btn btn-outline-secondary w-100" type="submit" {% if active_plan == "free" %}disabled{% endif %}>
             {% if active_plan == "free" %}{{ _('Текущий тариф') }}{% else %}{{ _('Переключиться на Free') }}{% endif %}
@@ -62,6 +63,7 @@
           <li>{{ _('PDF без отметки ResuMake') }}</li>
         </ul>
         <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
+        {{ csrf_token() }}
           <input type="hidden" name="plan" value="one">
           <button class="btn btn-primary w-100" type="submit" {% if active_plan == "one" %}disabled{% endif %}>
             {% if active_plan == "one" %}{{ _('Текущий тариф') }}{% else %}{{ _('Включить One') }}{% endif %}
@@ -84,6 +86,7 @@
           <li>{{ _('PDF без отметки ResuMake') }}</li>
         </ul>
         <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
+        {{ csrf_token() }}
           <input type="hidden" name="plan" value="premium">
           <button class="btn btn-primary w-100" type="submit" {% if active_plan == "premium" %}disabled{% endif %}>
             {% if active_plan == "premium" %}{{ _('Текущий тариф') }}{% else %}{{ _('Включить Premium') }}{% endif %}
