@@ -174,7 +174,7 @@ def has_active_premium_plan(user_id):
 def normalize_resume_slug(value):
     """Normalize a user-provided public slug and reject unsafe characters."""
     value = (value or "").strip().lower()
-    value = re.sub(r"\\s+", "-", value)
+    value = re.sub(r"\s+", "-", value)
     value = re.sub(r"[^a-z0-9-]", "-", value)
     value = re.sub(r"-{2,}", "-", value).strip("-")
     if not 3 <= len(value) <= 120 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value):
