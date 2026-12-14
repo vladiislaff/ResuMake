@@ -72,7 +72,7 @@ def subscription():
 @login_required
 def switch_subscription():
     requested_plan = request.form.get("plan", "").strip().lower()
-    if requested_plan not in ("free", "premium"):
+    if requested_plan not in ("free", "one", "premium"):
         flash("Выбран неизвестный тариф.", "danger")
         return redirect(url_for("main.subscription"))
 
@@ -86,17 +86,18 @@ def switch_subscription():
     for item in active_subscriptions:
         item.status = "cancelled"
 
-    if requested_plan == "premium":
+    if requested_plan in ("one", "premium"):
         db.session.add(Subscription(
             user_id=current_user.id,
-            plan="premium",
+            plan=requested_plan,
             starts_at=now,
             ends_at=now + timedelta(days=30),
             status="active",
         ))
-        flash("Включён тестовый тариф Premium на 30 дней.", "success")
+        plan_name = "One" if requested_plan == "one" else "Premium"
+        flash(f"Включён тестовый тариф {plan_name} на 30 дней.", "success")
     else:
-        flash("Переключено на тариф Free. Доступ к Premium-функциям отключён.", "success")
+        flash("Переключено на тариф Free. Доступ к платным функциям отключён.", "success")
 
     db.session.commit()
     return redirect(url_for("main.subscription"))
