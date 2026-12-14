@@ -25,6 +25,11 @@ _RU_TRANSLATIONS = {
     "Confirm password": "Повтори пароль",
     "Create account": "Зарегистрироваться",
     "Already have an account?": "Уже есть аккаунт?",
+    "Forgot password?": "Забыли пароль?",
+    "Password recovery": "Восстановление пароля",
+    "Enter the email address associated with your account.": "Укажи email, связанный с аккаунтом.",
+    "Send instructions": "Отправить инструкцию",
+    "Back to log in": "Вернуться ко входу",
 }
 
 _EN_TRANSLATIONS = {
@@ -407,6 +412,7 @@ _EN_TRANSLATIONS = {
     "Пользователь с таким email уже зарегистрирован.": "An account with this email is already registered.",
     "Аккаунт успешно создан. Добро пожаловать!": "Your account has been created. Welcome!",
     "Неверный email или пароль.": "Invalid email or password.",
+    "Если аккаунт с таким email существует, инструкция отправлена.": "If an account with this email exists, recovery instructions have been sent.",
     "Вы успешно вошли в аккаунт.": "You have signed in successfully.",
     "Вы вышли из аккаунта.": "You have signed out.",
     "Этот email уже используется другим аккаунтом.": "This email is already used by another account.",
