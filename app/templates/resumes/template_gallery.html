@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Шаблоны — {{ resume.title }} — ResuMake{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a class="text-decoration-none" href="{{ url_for('resumes.show', resume_id=resume.id) }}">← К резюме</a>
+    <p class="text-secondary mt-3 mb-1">Оформление резюме</p>
+    <h1 class="h2 mb-1">Выбери шаблон</h1>
+    <p class="text-secondary mb-0">Три шаблона доступны бесплатно. Ещё два входят в Premium.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('resumes.preview', resume_id=resume.id) }}">Предпросмотр текущего варианта</a>
+</div>
+<div class="row g-4">
+  {% for template in templates %}
+  <div class="col-md-6 col-xl-4">
+    <article class="card h-100 {% if resume.template_id == template.id %}border-primary{% endif %}">
+      <img class="card-img-top bg-light" src="{{ url_for('static', filename=template.preview_path) }}" alt="Пример шаблона «{{ template.name }}»">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <h2 class="h5 mb-0">{{ template.name }}</h2>
+          {% if template.is_premium %}<span class="badge text-bg-warning">Premium</span>{% else %}<span class="badge text-bg-success">Free</span>{% endif %}
+        </div>
+        <p class="text-secondary small">{{ descriptions.get(template.name, "") }}</p>
+        {% if resume.template_id == template.id %}<p class="small text-primary fw-semibold mb-3">Сейчас выбран</p>{% endif %}
+        <div class="mt-auto d-flex flex-wrap gap-2">
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('resumes.preview', resume_id=resume.id, template_id=template.id) }}">Посмотреть</a>
+          {% if template.is_premium and not has_premium_access %}
+            <button class="btn btn-outline-warning btn-sm" type="button" disabled>Нужен Premium</button>
+          {% else %}
+            <form method="post" action="{{ url_for('resumes.select_template', resume_id=resume.id, template_id=template.id) }}">
+              <button class="btn btn-primary btn-sm" type="submit">{% if resume.template_id == template.id %}Выбран{% else %}Использовать{% endif %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

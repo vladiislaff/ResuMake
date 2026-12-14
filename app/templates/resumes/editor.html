@@ -11,7 +11,7 @@
     <h1 class="h2 mb-1">{{ resume.title }}</h1>
     <p class="text-secondary mb-0">Изменения сохраняются при переходе между блоками.</p>
   </div>
-  <span id="save-status" class="small text-secondary" role="status" aria-live="polite">Все изменения загружены</span>
+  <div class="d-flex align-items-center gap-3"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('resumes.preview', resume_id=resume.id) }}" id="preview-resume">Предпросмотр</a><span id="save-status" class="small text-secondary" role="status" aria-live="polite">Все изменения загружены</span></div>
 </div>
 
 <div class="row g-4">
@@ -352,6 +352,10 @@
 
   document.getElementById("about-text").addEventListener("input", updateAboutCounter);
   document.getElementById("save-section").addEventListener("click", () => saveSection(activeType));
+  document.getElementById("preview-resume").addEventListener("click", async event => {
+    event.preventDefault();
+    if (await saveSection(activeType)) window.location.href = event.currentTarget.href;
+  });
   document.getElementById("previous-section").addEventListener("click", async () => {
     const index = sectionTypes.indexOf(activeType);
     if (index > 0 && await saveSection(activeType)) activate(sectionTypes[index - 1]);

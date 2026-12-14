@@ -9,8 +9,11 @@
     <p class="text-secondary mb-1">Черновик резюме</p>
     <h1 class="h2">{{ resume.title }}</h1>
     <p class="text-secondary">Создано {{ resume.created_at.strftime("%d.%m.%Y") }}</p>
+    <p class="small text-secondary mb-0">Шаблон: {{ resume.template.name if resume.template else "не выбран" }}</p>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('resumes.template_gallery', resume_id=resume.id) }}">Выбрать шаблон</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('resumes.preview', resume_id=resume.id) }}">Предпросмотр</a>
     <a class="btn btn-primary" href="{{ url_for('resumes.editor', resume_id=resume.id) }}">Открыть редактор</a>
     <a class="btn btn-outline-secondary" href="{{ url_for('resumes.edit', resume_id=resume.id) }}">Переименовать</a>
   </div>
