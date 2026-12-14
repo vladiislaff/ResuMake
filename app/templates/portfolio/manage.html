@@ -132,7 +132,7 @@
                 </form>
               </div>
             </details>
-            <form method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить проект «{{ item.title|e }}»?');">
+            <form method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить этот проект?');">
               <button class="btn btn-outline-danger btn-sm rm-project-delete" type="submit" aria-label="Удалить проект {{ item.title }}">Удалить</button>
             </form>
           </div>
