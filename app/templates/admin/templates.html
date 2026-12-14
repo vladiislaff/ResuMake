@@ -1,45 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Шаблоны — Администрирование{% endblock %}
+{% block title %}{{ _('Шаблоны') }} — {{ _('Администрирование') }}{% endblock %}
 {% block content %}
 <div class="mb-4 rm-page-heading">
-  <a class="text-decoration-none" href="{{ url_for('admin.index') }}">← В панель</a>
-  <p class="eyebrow mt-3">Администрирование</p><h1 class="h2">Управление шаблонами</h1>
-  <p class="text-secondary">Указывай пути относительно папок templates/ и static/. Файлы шаблона должны быть добавлены в проект отдельно.</p>
+  <a class="text-decoration-none" href="{{ url_for('admin.index') }}">{{ _('← В панель') }}</a>
+  <p class="eyebrow mt-3">{{ _('Администрирование') }}</p><h1 class="h2">{{ _('Управление шаблонами') }}</h1>
+  <p class="text-secondary">{{ _('Указывай пути относительно папок templates/ и static/. Файлы шаблона должны быть добавлены в проект отдельно.') }}</p>
 </div>
 
 <div class="card mb-4"><div class="card-body">
-  <h2 class="h5">Добавить шаблон</h2>
+  <h2 class="h5">{{ _('Добавить шаблон') }}</h2>
   <form method="post" action="{{ url_for('admin.create_template') }}">
     <div class="row g-3">
-      <div class="col-md-6"><label class="form-label" for="new-name">Название</label><input class="form-control" id="new-name" name="name" maxlength="80" required></div>
-      <div class="col-md-6"><label class="form-label" for="new-preview">Путь к превью (static/)</label><input class="form-control" id="new-preview" name="preview_path" placeholder="previews/custom.svg" required></div>
-      <div class="col-md-6"><label class="form-label" for="new-html">Путь к HTML (templates/)</label><input class="form-control" id="new-html" name="html_path" placeholder="resumes/templates/custom.html" required></div>
-      <div class="col-md-6"><label class="form-label" for="new-css">Путь к CSS (static/)</label><input class="form-control" id="new-css" name="css_path" placeholder="css/resumes/custom.css" required></div>
+      <div class="col-md-6"><label class="form-label" for="new-name">{{ _('Название') }}</label><input class="form-control" id="new-name" name="name" maxlength="80" required></div>
+      <div class="col-md-6"><label class="form-label" for="new-preview">{{ _('Путь к превью (static/)') }}</label><input class="form-control" id="new-preview" name="preview_path" placeholder="previews/custom.svg" required></div>
+      <div class="col-md-6"><label class="form-label" for="new-html">{{ _('Путь к HTML (templates/)') }}</label><input class="form-control" id="new-html" name="html_path" placeholder="resumes/templates/custom.html" required></div>
+      <div class="col-md-6"><label class="form-label" for="new-css">{{ _('Путь к CSS (static/)') }}</label><input class="form-control" id="new-css" name="css_path" placeholder="css/resumes/custom.css" required></div>
     </div>
-    <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="new-premium" name="is_premium" value="1"><label class="form-check-label" for="new-premium">Только для Premium</label></div>
-    <button class="btn btn-primary mt-3" type="submit">Добавить шаблон</button>
+    <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="new-premium" name="is_premium" value="1"><label class="form-check-label" for="new-premium">{{ _('Только для Premium') }}</label></div>
+    <button class="btn btn-primary mt-3" type="submit">{{ _('Добавить шаблон') }}</button>
   </form>
 </div></div>
 
-<h2 class="h5 mb-3">Существующие шаблоны</h2>
+<h2 class="h5 mb-3">{{ _('Существующие шаблоны') }}</h2>
 {% for template in templates %}
 <div class="card mb-3"><div class="card-body">
   <form method="post" action="{{ url_for('admin.update_template', template_id=template.id) }}">
     <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-      <h3 class="h6 mb-0">Шаблон #{{ template.id }}</h3>
+      <h3 class="h6 mb-0">{{ _('Шаблон') }} #{{ template.id }}</h3>
       {% if template.is_premium %}<span class="badge text-bg-warning">Premium</span>{% else %}<span class="badge text-bg-success">Free</span>{% endif %}
     </div>
     <div class="row g-3">
-      <div class="col-md-6"><label class="form-label" for="name-{{ template.id }}">Название</label><input class="form-control" id="name-{{ template.id }}" name="name" maxlength="80" required value="{{ template.name }}"></div>
-      <div class="col-md-6"><label class="form-label" for="preview-{{ template.id }}">Превью</label><input class="form-control" id="preview-{{ template.id }}" name="preview_path" required value="{{ template.preview_path }}"></div>
+      <div class="col-md-6"><label class="form-label" for="name-{{ template.id }}">{{ _('Название') }}</label><input class="form-control" id="name-{{ template.id }}" name="name" maxlength="80" required value="{{ template.name }}"></div>
+      <div class="col-md-6"><label class="form-label" for="preview-{{ template.id }}">{{ _('Превью') }}</label><input class="form-control" id="preview-{{ template.id }}" name="preview_path" required value="{{ template.preview_path }}"></div>
       <div class="col-md-6"><label class="form-label" for="html-{{ template.id }}">HTML</label><input class="form-control" id="html-{{ template.id }}" name="html_path" required value="{{ template.html_path }}"></div>
       <div class="col-md-6"><label class="form-label" for="css-{{ template.id }}">CSS</label><input class="form-control" id="css-{{ template.id }}" name="css_path" required value="{{ template.css_path }}"></div>
     </div>
-    <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="premium-{{ template.id }}" name="is_premium" value="1" {% if template.is_premium %}checked{% endif %}><label class="form-check-label" for="premium-{{ template.id }}">Только для Premium</label></div>
-    <button class="btn btn-outline-primary btn-sm mt-3" type="submit">Сохранить</button>
+    <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="premium-{{ template.id }}" name="is_premium" value="1" {% if template.is_premium %}checked{% endif %}><label class="form-check-label" for="premium-{{ template.id }}">{{ _('Только для Premium') }}</label></div>
+    <button class="btn btn-outline-primary btn-sm mt-3" type="submit">{{ _('Сохранить') }}</button>
   </form>
 </div></div>
 {% else %}
-<p class="text-secondary">Шаблонов пока нет.</p>
+<p class="text-secondary">{{ _('Шаблонов пока нет.') }}</p>
 {% endfor %}
 {% endblock %}
