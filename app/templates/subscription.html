@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _('{{ _('Моя подписка') }}') }} — ResuMake{% endblock %}
+{% block title %}{{ _('Моя подписка') }} — ResuMake{% endblock %}
 {% block content %}
 <div class="mb-4 rm-page-heading">
   <p class="eyebrow">{{ _('Аккаунт') }}</p>
@@ -20,7 +20,7 @@
         {% endif %}
       </div>
       <span class="badge {{ 'text-bg-success' if active_plan != 'free' else 'text-bg-secondary' }}">
-        {{ "{{ _('Активна') }}" if active_plan != "free" else "{{ _('Бесплатный тариф') }}" }}
+        {{ _("Активна") if active_plan != "free" else _("Бесплатный тариф") }}
       </span>
     </div>
   </div>
