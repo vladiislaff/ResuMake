@@ -34,6 +34,7 @@ _RU_TRANSLATIONS = {
 
 _EN_TRANSLATIONS = {
     "Личный кабинет": "Dashboard",
+    "Скопировать": "Copy",
     "Привет,": "Hello,",
     "ResuMake — резюме, которое работает на тебя": "ResuMake — resumes that work for you",
     "Рабочее пространство": "Workspace",
