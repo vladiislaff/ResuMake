@@ -171,12 +171,42 @@
     header.className = "d-flex justify-content-between align-items-center mb-3";
     const title = document.createElement("strong");
     title.textContent = type === "experience" ? "Место работы" : (type === "education" ? "Образование" : "Язык");
+    const controls = document.createElement("div");
+    controls.className = "d-flex gap-2";
+
+    const moveUp = document.createElement("button");
+    moveUp.type = "button";
+    moveUp.className = "btn btn-sm btn-outline-secondary";
+    moveUp.textContent = "Выше";
+    moveUp.setAttribute("aria-label", "Переместить запись выше");
+    moveUp.addEventListener("click", () => {
+      const previous = row.previousElementSibling;
+      if (previous) container.insertBefore(row, previous);
+      updateEntryControls(container);
+    });
+
+    const moveDown = document.createElement("button");
+    moveDown.type = "button";
+    moveDown.className = "btn btn-sm btn-outline-secondary";
+    moveDown.textContent = "Ниже";
+    moveDown.setAttribute("aria-label", "Переместить запись ниже");
+    moveDown.addEventListener("click", () => {
+      const next = row.nextElementSibling;
+      if (next) container.insertBefore(next, row);
+      updateEntryControls(container);
+    });
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "btn btn-sm btn-outline-danger";
     remove.textContent = "Удалить";
-    remove.addEventListener("click", () => row.remove());
-    header.append(title, remove);
+    remove.addEventListener("click", () => {
+      row.remove();
+      updateEntryControls(container);
+    });
+
+    controls.append(moveUp, moveDown, remove);
+    header.append(title, controls);
     row.append(header);
 
     const fields = document.createElement("div");
@@ -198,6 +228,18 @@
     }
     row.append(fields);
     container.append(row);
+    updateEntryControls(container);
+  }
+
+  function updateEntryControls(container) {
+    const rows = Array.from(container.querySelectorAll("[data-entry-row]"));
+    rows.forEach((entryRow, index) => {
+      const buttons = entryRow.querySelectorAll("button");
+      const moveUp = buttons[0];
+      const moveDown = buttons[1];
+      moveUp.disabled = index === 0;
+      moveDown.disabled = index === rows.length - 1;
+    });
   }
 
   function hydrate() {
