@@ -19,6 +19,7 @@
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
+brew install pango  # системная библиотека для WeasyPrint
 pip install -r requirements.txt
 cp .env.example .env
 ```
@@ -54,13 +55,14 @@ python -m pytest -q
 - [x] Пять HTML-шаблонов резюме: три Free и два Premium
 - [x] Галерея шаблонов с превью
 - [x] Выбор шаблона и режим предпросмотра
+- [x] Скачивание PDF с учётом Premium-доступа
 - [x] Проверка Premium-доступа при выборе платного шаблона по активной подписке
 
 ## В работе / далее по ТЗ
 
 - [ ] Расширенная валидация полей конструктора
 - [ ] Загрузка фотографии пользователя
-- [ ] Экспорт PDF через WeasyPrint
+- [x] Экспорт PDF через WeasyPrint (Free с брендингом, Premium без брендинга)
 - [ ] Публикация резюме по публичному slug
 - [ ] Портфолио и публичная страница портфолио
 - [ ] Управление подпиской и имитация оплаты
