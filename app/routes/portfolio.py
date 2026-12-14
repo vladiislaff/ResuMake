@@ -23,7 +23,7 @@ def safe_url(value):
 
 def normalize_slug(value):
     value = (value or "").strip().lower()
-    value = re.sub(r"\\s+", "-", value)
+    value = re.sub(r"\s+", "-", value)
     value = re.sub(r"[^a-z0-9-]", "-", value)
     value = re.sub(r"-{2,}", "-", value).strip("-")
     if not 3 <= len(value) <= 80:
