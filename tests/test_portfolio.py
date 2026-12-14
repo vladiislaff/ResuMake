@@ -266,3 +266,23 @@ def test_portfolio_rejects_non_image_upload(client, app):
     with app.app_context():
         portfolio = db.session.query(Portfolio).one()
         assert portfolio.avatar_path is None
+
+
+def test_portfolio_management_page_uses_collapsible_sections_and_compact_projects(client, app):
+    register_and_login(client, "portfolio-compact@example.com")
+    save_profile(client)
+    client.post("/portfolio/projects", data={
+        "title": "Компактный проект",
+        "description": "Подробное описание, которое не должно занимать место в свернутом виде.",
+        "url": "https://example.com",
+    })
+
+    response = client.get("/portfolio")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "<details" in body
+    assert "Основная информация" in body
+    assert "Проекты" in body
+    assert "Редактировать" in body
+    assert "Удалить" in body
+    assert "Компактный проект" in body
