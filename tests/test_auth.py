@@ -177,3 +177,57 @@ def test_auth_flash_messages_are_translated_to_english(client):
     assert "Enter a valid email address." in registration_body
     assert "Password must be at least 8 characters long." in registration_body
     assert "Passwords do not match." in registration_body
+
+
+
+def test_forgot_password_page_is_available_and_linked_from_login(client):
+    login = client.get("/login")
+    assert login.status_code == 200
+    assert "/forgot-password" in login.get_data(as_text=True)
+
+    page = client.get("/forgot-password")
+    body = page.get_data(as_text=True)
+    assert page.status_code == 200
+    assert "Восстановление пароля" in body
+    assert 'name="email"' in body
+
+
+def test_forgot_password_shows_generic_confirmation_without_sending_email(client, app):
+    with app.app_context():
+        user = User(email="recovery@example.com")
+        user.set_password("secure-pass-123")
+        db.session.add(user)
+        db.session.commit()
+
+    known = client.post("/forgot-password", data={"email": "recovery@example.com"}, follow_redirects=True)
+    unknown = client.post("/forgot-password", data={"email": "unknown@example.com"}, follow_redirects=True)
+
+    expected = "Если аккаунт с таким email существует, инструкция отправлена."
+    assert known.status_code == 200
+    assert unknown.status_code == 200
+    assert expected in known.get_data(as_text=True)
+    assert expected in unknown.get_data(as_text=True)
+
+
+def test_forgot_password_page_is_translated_to_english(client):
+    client.post("/language/en")
+    response = client.get("/forgot-password")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'lang="en"' in body
+    assert "Password recovery" in body
+    assert "Send instructions" in body
+
+
+def test_forgot_password_confirmation_is_translated_to_english(client):
+    client.post("/language/en")
+    response = client.post(
+        "/forgot-password",
+        data={"email": "someone@example.com"},
+        follow_redirects=True,
+    )
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "If an account with this email exists, recovery instructions have been sent." in body
