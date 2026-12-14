@@ -20,6 +20,7 @@
   </summary>
   <div class="rm-disclosure-body">
     <form method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.save_profile') }}">
+        {{ csrf_token() }}
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label" for="portfolio-name">{{ _('Имя и фамилия') }}</label>
@@ -100,6 +101,7 @@
               </summary>
               <div class="rm-project-edit-body">
                 <form method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.edit_project', item_id=item.id) }}">
+        {{ csrf_token() }}
                   <div class="row g-3">
                     <div class="col-md-6">
                       <label class="form-label" for="project-title-{{ item.id }}">{{ _('Название') }}</label>
@@ -133,7 +135,8 @@
                 </form>
               </div>
             </details>
-            <form id="delete-project-{{ item.id }}" method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm({{ _('Удалить этот проект?')|tojson }});"></form>
+            <form id="delete-project-{{ item.id }}" method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm({{ _('Удалить этот проект?')|tojson }});">
+        {{ csrf_token() }}</form>
           </div>
         {% endfor %}
       </div>
@@ -147,6 +150,7 @@
     <details class="rm-add-project mt-3">
       <summary><span>＋ {{ _('Добавить проект') }}</span><span class="rm-disclosure-chevron" aria-hidden="true">⌄</span></summary>
       <form class="pt-3" method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.add_project') }}">
+        {{ csrf_token() }}
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="project-title">{{ _('Название') }}</label>
@@ -188,11 +192,13 @@
         <a href="{{ url_for('portfolio.public_portfolio', slug=portfolio.slug, _external=True) }}" target="_blank" rel="noopener">{{ url_for('portfolio.public_portfolio', slug=portfolio.slug, _external=True) }}</a>
       </div>
       <form method="post" action="{{ url_for('portfolio.unpublish') }}">
+        {{ csrf_token() }}
         <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Снять с публикации') }}</button>
       </form>
     {% else %}
       <p class="text-secondary small mb-3">{{ _('После публикации портфолио станет доступно всем по адресу') }} /p/{{ portfolio.slug or 'username' }}.</p>
       <form method="post" action="{{ url_for('portfolio.publish') }}">
+        {{ csrf_token() }}
         <button class="btn btn-primary btn-sm" type="submit" {% if not portfolio.slug %}disabled{% endif %}>{{ _('Опубликовать портфолио') }}</button>
       </form>
       {% if not portfolio.slug %}<p class="form-text mt-2">{{ _('Сначала укажи адрес в основной информации.') }}</p>{% endif %}
