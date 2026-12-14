@@ -20,7 +20,7 @@
               <span class="badge {{ 'text-bg-success' if resume.status == 'published' else 'text-bg-secondary' }}">{{ _('Опубликовано') if resume.status == 'published' else _('Черновик') }}</span>
             </div>
             <p class="small text-secondary mb-3">
-              {{ _('Создано:') }} {{ resume.created_at.strftime("%d.%m.%Y") }}
+              {{ _('Изменено:') }} {{ resume.updated_at.strftime("%d.%m.%Y") }}
             </p>
             <div class="mt-auto d-flex flex-wrap gap-2">
               <a class="btn btn-outline-primary btn-sm"
