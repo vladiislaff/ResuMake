@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 from app.extensions import db
 from app.models import Subscription, User, utcnow
@@ -36,8 +36,11 @@ def test_user_can_switch_from_free_to_premium(client, app):
         subscription = db.session.query(Subscription).one()
         assert subscription.plan == "premium"
         assert subscription.status == "active"
-        assert subscription.ends_at > utcnow()
-        assert subscription.ends_at <= utcnow() + timedelta(days=30, seconds=2)
+        ends_at = subscription.ends_at
+        if ends_at.tzinfo is None:
+            ends_at = ends_at.replace(tzinfo=timezone.utc)
+        assert ends_at > utcnow()
+        assert ends_at <= utcnow() + timedelta(days=30, seconds=2)
 
     page = client.get("/subscription")
     assert "Premium" in page.get_data(as_text=True)
