@@ -1,11 +1,12 @@
 import re
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, logout_user
 from sqlalchemy import func, select
 
 from ..extensions import db
 from ..models import Portfolio, User
-from ..storage import storage_directory
+from .portfolio import delete_image
+from .resumes import delete_resume_photo
 
 account_bp = Blueprint("account", __name__, url_prefix="/account")
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
@@ -90,19 +91,26 @@ def delete_account():
     portfolio = db.session.scalar(
         select(Portfolio).where(Portfolio.user_id == user.id)
     )
+    portfolio_filenames = []
     if portfolio:
-        filenames = [portfolio.avatar_path]
-        filenames.extend(item.image_path for item in portfolio.items)
-        upload_dir = storage_directory("portfolio")
-        for filename in filenames:
-            if filename and Path(filename).name == filename:
-                try:
-                    (upload_dir / filename).unlink(missing_ok=True)
-                except OSError:
-                    current_app.logger.exception("Could not remove account image %s", filename)
+        portfolio_filenames = [portfolio.avatar_path]
+        portfolio_filenames.extend(item.image_path for item in portfolio.items)
+
+    resume_photo_values = [
+        (section.content or {}).get("photo")
+        for resume in user.resumes
+        for section in resume.sections
+        if section.section_type == "personal"
+    ]
 
     db.session.delete(user)
     db.session.commit()
+
+    # Clean files only after the database cascade succeeds; helpers preserve shared files.
+    for filename in portfolio_filenames:
+        delete_image(filename)
+    for photo_value in resume_photo_values:
+        delete_resume_photo(photo_value)
     logout_user()
     flash("Аккаунт и связанные с ним данные удалены.", "info")
     return redirect(url_for("main.index"))
