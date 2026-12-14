@@ -78,10 +78,19 @@ def delete_image(filename):
     if not filename:
         return
     safe_name = Path(filename).name
-    if safe_name != filename:
+    if not safe_name or safe_name != filename or "\\" in filename:
+        return
+    # Do not remove an image while any portfolio record still references it.
+    if db.session.scalar(select(Portfolio.id).where(Portfolio.avatar_path == safe_name)) is not None:
+        return
+    if db.session.scalar(select(PortfolioItem.id).where(PortfolioItem.image_path == safe_name)) is not None:
         return
     try:
-        (upload_directory() / safe_name).unlink(missing_ok=True)
+        upload_dir = upload_directory().resolve()
+        target = (upload_dir / safe_name).resolve()
+        if target.parent != upload_dir:
+            return
+        (upload_dir / safe_name).unlink(missing_ok=True)
     except OSError:
         current_app.logger.exception("Could not remove portfolio image %s", safe_name)
 
@@ -172,14 +181,16 @@ def save_profile():
     portfolio.bio = bio
     portfolio.slug = slug
     portfolio.social_links = links
+    old_avatar = portfolio.avatar_path
     if request.form.get("remove_avatar") == "1":
-        delete_image(portfolio.avatar_path)
-        delete_image(new_avatar)
         portfolio.avatar_path = None
     elif new_avatar:
-        delete_image(portfolio.avatar_path)
         portfolio.avatar_path = new_avatar
     db.session.commit()
+    if old_avatar and (request.form.get("remove_avatar") == "1" or new_avatar):
+        delete_image(old_avatar)
+    if request.form.get("remove_avatar") == "1":
+        delete_image(new_avatar)
     flash(_("Данные портфолио сохранены."), "success")
     return redirect(url_for("portfolio.manage"))
 
@@ -244,14 +255,16 @@ def edit_project(item_id):
     item.title = title
     item.description = description
     item.url = safe_url(url)
+    old_image = item.image_path
     if request.form.get("remove_image") == "1":
-        delete_image(item.image_path)
-        delete_image(new_image)
         item.image_path = None
     elif new_image:
-        delete_image(item.image_path)
         item.image_path = new_image
     db.session.commit()
+    if old_image and (request.form.get("remove_image") == "1" or new_image):
+        delete_image(old_image)
+    if request.form.get("remove_image") == "1":
+        delete_image(new_image)
     flash(_("Проект обновлён."), "success")
     return redirect(url_for("portfolio.manage"))
 
@@ -261,9 +274,10 @@ def edit_project(item_id):
 def delete_project(item_id):
     portfolio = get_or_create_portfolio()
     item = get_owned_portfolio_item_or_404(portfolio, item_id)
-    delete_image(item.image_path)
+    old_image = item.image_path
     db.session.delete(item)
     db.session.commit()
+    delete_image(old_image)
     flash(_("Проект удалён."), "success")
     return redirect(url_for("portfolio.manage"))
 
