@@ -68,7 +68,11 @@
         <form data-section-form="about" hidden>
           <h2 class="h4 mb-3">О себе</h2>
           <label class="form-label" for="about-text">Кратко расскажи о себе</label>
-          <textarea class="form-control" id="about-text" rows="8" data-field="text" placeholder="Опыт, специализация, сильные стороны и профессиональные цели..."></textarea>
+          <textarea class="form-control" id="about-text" rows="8" maxlength="1000" data-field="text" aria-describedby="about-counter" placeholder="Опыт, специализация, сильные стороны и профессиональные цели..."></textarea>
+          <div class="form-text d-flex justify-content-between">
+            <span>Расскажи о своём опыте, специализации и профессиональных целях.</span>
+            <span id="about-counter" aria-live="polite">0 / 1000</span>
+          </div>
         </form>
 
         <form data-section-form="experience" hidden>
@@ -242,6 +246,12 @@
     });
   }
 
+  function updateAboutCounter() {
+    const field = document.getElementById("about-text");
+    const counter = document.getElementById("about-counter");
+    counter.textContent = field.value.length + " / 1000";
+  }
+
   function hydrate() {
     for (const type of sectionTypes) {
       const data = sectionData[type] || {};
@@ -263,6 +273,7 @@
         else addEntry(type);
       }
     }
+    updateAboutCounter();
   }
 
   function collect(type) {
@@ -339,6 +350,7 @@
     button.addEventListener("click", () => addEntry(button.dataset.addEntry));
   });
 
+  document.getElementById("about-text").addEventListener("input", updateAboutCounter);
   document.getElementById("save-section").addEventListener("click", () => saveSection(activeType));
   document.getElementById("previous-section").addEventListener("click", async () => {
     const index = sectionTypes.indexOf(activeType);
