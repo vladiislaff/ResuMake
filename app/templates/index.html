@@ -30,21 +30,21 @@
   <div class="hero-orb one"></div><div class="hero-orb two"></div>
   <div class="row align-items-center g-5 hero-content py-lg-4">
     <div class="col-lg-7">
-      <div class="hero-kicker mb-4"><span>✦</span> Твой следующий шаг начинается здесь</div>
-      <h1 class="hero-title mb-4">Создай резюме, которое <span>заметят.</span></h1>
-      <p class="lead mb-4" style="max-width:590px;color:#d6d9e7">Собери профессиональное резюме, оформи портфолио и поделись результатом по одной ссылке. Без сложных редакторов и бесконечной возни с форматированием.</p>
+      <div class="hero-kicker mb-4"><span>✦</span> {{ _('Твой следующий шаг начинается здесь') }}</div>
+      <h1 class="hero-title mb-4">{{ _('Создай резюме, которое ') }}<span>{{ _('заметят.') }}</span></h1>
+      <p class="lead mb-4" style="max-width:590px;color:#d6d9e7">{{ _('Собери профессиональное резюме, оформи портфолио и поделись результатом по одной ссылке. Без сложных редакторов и бесконечной возни с форматированием.') }}</p>
       <div class="d-flex flex-wrap gap-3">
         {% if current_user.is_authenticated %}
-          <a class="btn btn-light btn-lg px-4" href="{{ url_for('main.dashboard') }}">Открыть кабинет <span aria-hidden="true">→</span></a>
+          <a class="btn btn-light btn-lg px-4" href="{{ url_for('main.dashboard') }}">{{ _('Открыть кабинет') }} <span aria-hidden="true">→</span></a>
         {% else %}
-          <a class="btn btn-light btn-lg px-4" href="{{ url_for('auth.register') }}">Создать резюме <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('auth.login') }}">У меня уже есть аккаунт</a>
+          <a class="btn btn-light btn-lg px-4" href="{{ url_for('auth.register') }}">{{ _('Создать резюме') }} <span aria-hidden="true">→</span></a>
+          <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('auth.login') }}">{{ _('У меня уже есть аккаунт') }}</a>
         {% endif %}
       </div>
-      <p class="small mt-4 mb-0" style="color:#b9bfd2">Начни бесплатно · Выбери оформление · Скачай PDF или опубликуй онлайн</p>
+      <p class="small mt-4 mb-0" style="color:#b9bfd2">{{ _('Начни бесплатно · Выбери оформление · Скачай PDF или опубликуй онлайн') }}</p>
     </div>
     <div class="col-lg-5">
-      <div class="resume-preview" aria-label="Пример оформления резюме">
+      <div class="resume-preview" aria-label="{{ _('Пример оформления резюме') }}">
         <div class="d-flex align-items-center gap-3 mb-3">
           <div style="width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#d9d2ff,#a9e8df)"></div>
           <div class="flex-grow-1"><div class="preview-line dark mt-0"></div><div class="preview-line short"></div></div>
@@ -54,7 +54,7 @@
         <div class="preview-line dark" style="width:35%;height:7px;margin-top:1.3rem"></div>
         <div class="preview-line"></div><div class="preview-line"></div><div class="preview-line short"></div>
         <div class="preview-pill"></div><div class="preview-pill"></div><div class="preview-pill"></div>
-        <div class="small text-secondary mt-3">Профессионально. Чисто. По делу.</div>
+        <div class="small text-secondary mt-3">{{ _('Профессионально. Чисто. По делу.') }}</div>
       </div>
     </div>
   </div>
@@ -62,36 +62,36 @@
 
 <section class="mb-5">
   <div class="text-center mx-auto mb-4" style="max-width:650px">
-    <p class="text-uppercase small fw-bold text-primary mb-2">Всё необходимое в одном месте</p>
-    <h2 class="display-6 fw-bold">От первой строки до готового результата</h2>
-    <p class="text-secondary">ResuMake помогает представить твой опыт так, чтобы работодателю было легко увидеть главное.</p>
+    <p class="text-uppercase small fw-bold text-primary mb-2">{{ _('Всё необходимое в одном месте') }}</p>
+    <h2 class="display-6 fw-bold">{{ _('От первой строки до готового результата') }}</h2>
+    <p class="text-secondary">{{ _('ResuMake помогает представить твой опыт так, чтобы работодателю было легко увидеть главное.') }}</p>
   </div>
   <div class="row g-3">
-    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">✎</div><h3 class="h5 fw-bold">Удобный конструктор</h3><p class="text-secondary mb-0">Заполняй разделы по шагам, редактируй содержание и настраивай порядок блоков.</p></article></div>
-    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">▤</div><h3 class="h5 fw-bold">Стильные шаблоны</h3><p class="text-secondary mb-0">Выбери оформление под свою профессию и посмотри результат до экспорта.</p></article></div>
-    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">↗</div><h3 class="h5 fw-bold">PDF и публичная ссылка</h3><p class="text-secondary mb-0">Скачай готовый PDF или опубликуй резюме, чтобы отправить его одной ссылкой.</p></article></div>
-    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">◈</div><h3 class="h5 fw-bold">Личное портфолио</h3><p class="text-secondary mb-0">Собери проекты, описание и полезные ссылки на отдельной публичной странице.</p></article></div>
-    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">☷</div><h3 class="h5 fw-bold">Несколько тарифов</h3><p class="text-secondary mb-0">Начни с базовых возможностей, а при необходимости открой дополнительные функции.</p></article></div>
-    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">⌘</div><h3 class="h5 fw-bold">Всё под контролем</h3><p class="text-secondary mb-0">Управляй резюме и портфолио из личного кабинета в одном месте.</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">✎</div><h3 class="h5 fw-bold">{{ _('Удобный конструктор') }}</h3><p class="text-secondary mb-0">{{ _('Заполняй разделы по шагам, редактируй содержание и настраивай порядок блоков.') }}</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">▤</div><h3 class="h5 fw-bold">{{ _('Стильные шаблоны') }}</h3><p class="text-secondary mb-0">{{ _('Выбери оформление под свою профессию и посмотри результат до экспорта.') }}</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">↗</div><h3 class="h5 fw-bold">{{ _('PDF и публичная ссылка') }}</h3><p class="text-secondary mb-0">{{ _('Скачай готовый PDF или опубликуй резюме, чтобы отправить его одной ссылкой.') }}</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">◈</div><h3 class="h5 fw-bold">{{ _('Личное портфолио') }}</h3><p class="text-secondary mb-0">{{ _('Собери проекты, описание и полезные ссылки на отдельной публичной странице.') }}</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">☷</div><h3 class="h5 fw-bold">{{ _('Несколько тарифов') }}</h3><p class="text-secondary mb-0">{{ _('Начни с базовых возможностей, а при необходимости открой дополнительные функции.') }}</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">⌘</div><h3 class="h5 fw-bold">{{ _('Всё под контролем') }}</h3><p class="text-secondary mb-0">{{ _('Управляй резюме и портфолио из личного кабинета в одном месте.') }}</p></article></div>
   </div>
 </section>
 
 <section class="py-4 py-lg-5 mb-4">
-  <div class="text-center mb-5"><p class="text-uppercase small fw-bold text-primary mb-2">Три простых шага</p><h2 class="display-6 fw-bold">Как это работает</h2></div>
+  <div class="text-center mb-5"><p class="text-uppercase small fw-bold text-primary mb-2">{{ _('Три простых шага') }}</p><h2 class="display-6 fw-bold">{{ _('Как это работает') }}</h2></div>
   <div class="row g-4">
-    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">1</div><div><h3 class="h5 fw-bold">Заполни профиль</h3><p class="text-secondary mb-0">Добавь контакты, опыт, образование и навыки.</p></div></div></div>
-    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">2</div><div><h3 class="h5 fw-bold">Выбери стиль</h3><p class="text-secondary mb-0">Подбери шаблон и проверь, как выглядит готовое резюме.</p></div></div></div>
-    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">3</div><div><h3 class="h5 fw-bold">Поделись результатом</h3><p class="text-secondary mb-0">Экспортируй PDF или опубликуй страницу онлайн.</p></div></div></div>
+    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">1</div><div><h3 class="h5 fw-bold">{{ _('Заполни профиль') }}</h3><p class="text-secondary mb-0">{{ _('Добавь контакты, опыт, образование и навыки.') }}</p></div></div></div>
+    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">2</div><div><h3 class="h5 fw-bold">{{ _('Выбери стиль') }}</h3><p class="text-secondary mb-0">{{ _('Подбери шаблон и проверь, как выглядит готовое резюме.') }}</p></div></div></div>
+    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">3</div><div><h3 class="h5 fw-bold">{{ _('Поделись результатом') }}</h3><p class="text-secondary mb-0">{{ _('Экспортируй PDF или опубликуй страницу онлайн.') }}</p></div></div></div>
   </div>
 </section>
 
 <section class="rounded-4 p-4 p-lg-5 text-center" style="background:#f3f1ff">
-  <h2 class="display-6 fw-bold mb-3">Готов показать себя с лучшей стороны?</h2>
-  <p class="text-secondary mb-4">Создай аккаунт и собери первое резюме — это займёт всего несколько минут.</p>
+  <h2 class="display-6 fw-bold mb-3">{{ _('Готов показать себя с лучшей стороны?') }}</h2>
+  <p class="text-secondary mb-4">{{ _('Создай аккаунт и собери первое резюме — это займёт всего несколько минут.') }}</p>
   {% if current_user.is_authenticated %}
-    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('resumes.index') }}">Перейти к резюме</a>
+    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('resumes.index') }}">{{ _('Перейти к резюме') }}</a>
   {% else %}
-    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('auth.register') }}">Начать бесплатно</a>
+    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('auth.register') }}">{{ _('Начать бесплатно') }}</a>
   {% endif %}
 </section>
 {% endblock %}
