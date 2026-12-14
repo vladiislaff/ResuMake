@@ -1,7 +1,9 @@
 from datetime import timezone
+from io import BytesIO
+import re
 from urllib.parse import urlparse
 
-from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import select
 
@@ -237,6 +239,81 @@ def preview(resume_id):
         template=template,
         has_premium_access=has_active_premium_subscription(current_user.id, resume.id),
         **preview_data,
+    )
+
+
+@resumes_bp.get("/<int:resume_id>/export/pdf")
+@login_required
+def export_pdf(resume_id):
+    """Render the selected resume template as a downloadable PDF."""
+    resume = get_owned_resume_or_404(resume_id)
+    template = resume.template or get_default_template()
+
+    has_premium_access = has_active_premium_subscription(current_user.id, resume.id)
+    if template.is_premium and not has_premium_access:
+        flash("Для экспорта из этого шаблона нужна активная Premium-подписка.", "warning")
+        return redirect(url_for("resumes.template_gallery", resume_id=resume.id))
+
+    try:
+        from weasyprint import CSS, HTML
+    except ImportError:
+        current_app.logger.exception("WeasyPrint is not installed")
+        abort(503, description="Экспорт PDF временно недоступен: WeasyPrint не установлен.")
+
+    preview_data = get_resume_preview_data(resume)
+    # Do not let server-side PDF rendering fetch arbitrary user-supplied image URLs.
+    # The browser preview can still display the user's external photo URL.
+    preview_data["photo_url"] = None
+    resume_html = render_template(template.html_path, **preview_data)
+    branding = "" if has_premium_access else (
+        '<div class="pdf-branding">Создано в ResuMake</div>'
+    )
+    document = f"""<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"></head>
+<body>{resume_html}{branding}</body>
+</html>"""
+
+    css_path = current_app.static_folder
+    stylesheet = CSS(filename=f"{css_path}/{template.css_path}")
+    pdf_overrides = CSS(string="""
+        @page { size: A4; margin: 14mm 12mm 18mm; }
+        .resume-sheet {
+            max-width: none !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+        }
+        .pdf-branding {
+            position: fixed;
+            right: 0;
+            bottom: -12mm;
+            left: 0;
+            color: #888;
+            font: 8pt Arial, sans-serif;
+            text-align: center;
+        }
+        .resume-section, .resume-entry { break-inside: avoid; }
+    """)
+    pdf_bytes = HTML(
+        string=document,
+        base_url=current_app.root_path,
+    ).write_pdf(stylesheets=[stylesheet, pdf_overrides])
+
+    export = Export(resume_id=resume.id, format="pdf")
+    db.session.add(export)
+    db.session.commit()
+
+    full_name = preview_data["personal"].get("full_name") or resume.title
+    safe_name = re.sub(r"[^\\w.-]+", "_", str(full_name), flags=re.UNICODE).strip("._")
+    if not safe_name:
+        safe_name = f"resume_{resume.id}"
+    return send_file(
+        BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"{safe_name}_resume.pdf",
     )
 
 
