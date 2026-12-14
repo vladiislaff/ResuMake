@@ -428,11 +428,7 @@ def publish(resume_id):
     resume = get_owned_resume_or_404(resume_id)
     requested_slug = request.form.get("slug", "").strip()
 
-    if requested_slug:
-        if not has_active_premium_plan(current_user.id):
-            flash("Собственный адрес доступен только на тарифе Premium.", "warning")
-            return redirect(url_for("resumes.show", resume_id=resume.id))
-
+    if requested_slug and has_active_premium_plan(current_user.id):
         slug = normalize_resume_slug(requested_slug)
         if slug is None:
             flash("Адрес должен содержать 3–120 символов: латинские буквы, цифры и дефисы.", "danger")
@@ -445,7 +441,11 @@ def publish(resume_id):
             flash("Этот публичный адрес уже занят. Выбери другой.", "danger")
             return redirect(url_for("resumes.show", resume_id=resume.id))
         resume.slug = slug
-    elif not resume.slug:
+    elif requested_slug:
+        # Free users may publish, but their custom slug is ignored.
+        flash("Собственный адрес доступен только на тарифе Premium. Использован автоматический адрес.", "warning")
+
+    if not resume.slug:
         resume.slug = f"resume-{resume.id}"
 
     resume.status = "published"
