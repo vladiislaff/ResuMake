@@ -79,6 +79,54 @@ def test_delete_account_removes_user_and_logs_out(client, app):
     with app.app_context():
         assert db.session.query(User).filter_by(email="account@example.com").one_or_none() is None
 
+def test_delete_account_removes_resume_and_portfolio_uploads(client, app, tmp_path):
+    from app.models import Portfolio, PortfolioItem, Resume, Section
+    from app.storage import storage_directory
+
+    create_user(client, "account-files@example.com")
+    client.post("/resumes/new", data={"title": "Резюме с фото"})
+    app.config["UPLOAD_FOLDER"] = str(tmp_path)
+
+    with app.app_context():
+        resume_dir = storage_directory("resume")
+        portfolio_dir = storage_directory("portfolio")
+        resume_dir.mkdir(parents=True, exist_ok=True)
+        portfolio_dir.mkdir(parents=True, exist_ok=True)
+        resume_file = resume_dir / "resume-photo.png"
+        avatar_file = portfolio_dir / "avatar.png"
+        project_file = portfolio_dir / "project.png"
+        for path in (resume_file, avatar_file, project_file):
+            path.write_bytes(b"test image")
+
+        resume = db.session.query(Resume).one()
+        db.session.add(Section(
+            resume_id=resume.id,
+            section_type="personal",
+            position=0,
+            content={"photo": "upload:resume-photo.png"},
+        ))
+        portfolio = Portfolio(user_id=resume.user_id, slug="account-files")
+        db.session.add(portfolio)
+        db.session.flush()
+        db.session.add(PortfolioItem(
+            portfolio_id=portfolio.id,
+            title="Проект",
+            image_path="project.png",
+        ))
+        portfolio.avatar_path = "avatar.png"
+        db.session.commit()
+
+    response = client.post("/account/delete", data={
+        "password": "secure-pass-123",
+        "confirmation": "УДАЛИТЬ",
+    }, follow_redirects=True)
+
+    assert response.status_code == 200
+    assert not resume_file.exists()
+    assert not avatar_file.exists()
+    assert not project_file.exists()
+
+
 def test_account_flash_messages_are_translated_to_english(client):
     create_user(client)
     client.post("/language/en")
