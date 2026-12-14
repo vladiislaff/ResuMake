@@ -11,10 +11,25 @@
 <div class="card mb-4">
   <div class="card-body">
     <h2 class="h5">Основная информация</h2>
-    <form method="post" action="{{ url_for('portfolio.save_profile') }}">
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.save_profile') }}">
       <div class="mb-3">
         <label class="form-label" for="portfolio-name">Имя и фамилия</label>
         <input class="form-control" id="portfolio-name" name="full_name" maxlength="160" value="{{ current_user.full_name or '' }}">
+      </div>
+      {% if portfolio.avatar_path %}
+        <div class="mb-3">
+          <p class="form-label">Текущий аватар</p>
+          <img src="{{ url_for('portfolio.uploaded_image', filename=portfolio.avatar_path) }}" alt="Аватар" class="rounded-circle border mb-2" style="width: 96px; height: 96px; object-fit: cover;">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="remove-avatar" name="remove_avatar" value="1">
+            <label class="form-check-label" for="remove-avatar">Удалить аватар</label>
+          </div>
+        </div>
+      {% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="portfolio-avatar">Аватар</label>
+        <input class="form-control" id="portfolio-avatar" name="avatar" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+        <div class="form-text">PNG, JPG или WEBP. Максимальный размер запроса — 5 МБ.</div>
       </div>
       <div class="mb-3">
         <label class="form-label" for="portfolio-bio">О себе</label>
@@ -57,16 +72,41 @@
       <div class="list-group mb-4">
         {% for item in portfolio.items %}
           <div class="list-group-item">
-            <div class="d-flex justify-content-between align-items-start gap-3">
-              <div>
-                <h3 class="h6 mb-1">{{ item.title }}</h3>
-                {% if item.description %}<p class="text-secondary mb-1">{{ item.description }}</p>{% endif %}
-                {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a>{% endif %}
+            <form method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.edit_project', item_id=item.id) }}">
+              <div class="row g-3">
+                {% if item.image_path %}
+                  <div class="col-12">
+                    <img src="{{ url_for('portfolio.uploaded_image', filename=item.image_path) }}" alt="Изображение проекта {{ item.title }}" class="rounded border" style="max-width: 220px; max-height: 140px; object-fit: cover;">
+                    <div class="form-check mt-2">
+                      <input class="form-check-input" type="checkbox" id="remove-image-{{ item.id }}" name="remove_image" value="1">
+                      <label class="form-check-label" for="remove-image-{{ item.id }}">Удалить изображение</label>
+                    </div>
+                  </div>
+                {% endif %}
+                <div class="col-md-6">
+                  <label class="form-label" for="project-title-{{ item.id }}">Название</label>
+                  <input class="form-control" id="project-title-{{ item.id }}" name="title" maxlength="160" required value="{{ item.title }}">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="project-url-{{ item.id }}">Ссылка</label>
+                  <input class="form-control" id="project-url-{{ item.id }}" name="url" type="url" value="{{ item.url or '' }}" placeholder="https://...">
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="project-description-{{ item.id }}">Описание</label>
+                  <textarea class="form-control" id="project-description-{{ item.id }}" name="description" rows="3" maxlength="3000">{{ item.description or '' }}</textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="project-image-{{ item.id }}">Новое изображение (необязательно)</label>
+                  <input class="form-control" id="project-image-{{ item.id }}" name="image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                </div>
               </div>
-              <form method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить проект?');">
-                <button class="btn btn-outline-danger btn-sm" type="submit">Удалить</button>
-              </form>
-            </div>
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary btn-sm" type="submit">Сохранить изменения</button>
+              </div>
+            </form>
+            <form class="mt-2" method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить проект?');">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Удалить проект</button>
+            </form>
           </div>
         {% endfor %}
       </div>
@@ -74,7 +114,7 @@
       <p class="text-secondary">Пока проектов нет. Добавь первый ниже.</p>
     {% endif %}
     <h3 class="h6">Добавить проект</h3>
-    <form method="post" action="{{ url_for('portfolio.add_project') }}">
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('portfolio.add_project') }}">
       <div class="mb-3">
         <label class="form-label" for="project-title">Название</label>
         <input class="form-control" id="project-title" name="title" maxlength="160" required>
@@ -86,6 +126,10 @@
       <div class="mb-3">
         <label class="form-label" for="project-url">Ссылка на проект</label>
         <input class="form-control" id="project-url" name="url" type="url" placeholder="https://...">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="project-image">Изображение проекта</label>
+        <input class="form-control" id="project-image" name="image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
       </div>
       <button class="btn btn-outline-primary" type="submit">Добавить проект</button>
     </form>
