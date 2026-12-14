@@ -581,3 +581,96 @@ def test_user_can_change_public_visibility_of_resume_sections(client, app):
             for section in db.session.query(Section).filter_by(resume_id=resume_id).all()
         }
         assert sections == {"personal": True, "about": False}
+
+
+def test_free_user_cannot_create_second_resume(client, app):
+    client.post("/register", data={
+        "email": "free-limit@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    first = client.post("/resumes/new", data={"title": "Первое резюме"})
+    assert first.status_code == 302
+
+    second = client.post("/resumes/new", data={"title": "Второе резюме"})
+    assert second.status_code == 302
+    assert second.headers["Location"].endswith("/subscription")
+    with app.app_context():
+        assert db.session.query(Resume).count() == 1
+
+
+def test_one_user_cannot_create_second_resume(client, app):
+    client.post("/register", data={
+        "email": "one-limit@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Первое резюме"})
+    with app.app_context():
+        user = db.session.query(User).filter_by(email="one-limit@example.com").one()
+        db.session.add(Subscription(
+            user_id=user.id, plan="one", starts_at=utcnow(),
+            ends_at=utcnow() + timedelta(days=30), status="active",
+        ))
+        db.session.commit()
+
+    second = client.post("/resumes/new", data={"title": "Второе резюме"})
+    assert second.status_code == 302
+    assert second.headers["Location"].endswith("/subscription")
+    with app.app_context():
+        assert db.session.query(Resume).count() == 1
+
+
+def test_premium_user_can_create_multiple_resumes(client, app):
+    client.post("/register", data={
+        "email": "premium-limit@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Первое резюме"})
+    with app.app_context():
+        user = db.session.query(User).filter_by(email="premium-limit@example.com").one()
+        db.session.add(Subscription(
+            user_id=user.id, plan="premium", starts_at=utcnow(),
+            ends_at=utcnow() + timedelta(days=30), status="active",
+        ))
+        db.session.commit()
+
+    second = client.post("/resumes/new", data={"title": "Второе резюме"})
+    assert second.status_code == 302
+    assert "/resumes/" in second.headers["Location"]
+    with app.app_context():
+        assert db.session.query(Resume).count() == 2
+
+
+def test_one_plan_unlocks_premium_template_and_custom_slug(client, app):
+    client.post("/register", data={
+        "email": "one-features@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Резюме One"})
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+        user_id = resume.user_id
+        from app.models import Template
+        premium_template = db.session.query(Template).filter_by(name="Креативный").one()
+        template_id = premium_template.id
+        db.session.add(Subscription(
+            user_id=user_id, plan="one", starts_at=utcnow(),
+            ends_at=utcnow() + timedelta(days=30), status="active",
+        ))
+        db.session.commit()
+
+    selected = client.post(f"/resumes/{resume_id}/templates/{template_id}")
+    assert selected.status_code == 302
+    assert selected.headers["Location"].endswith(f"/resumes/{resume_id}/preview")
+
+    published = client.post(
+        f"/resumes/{resume_id}/publish",
+        data={"slug": "one-custom-address"},
+    )
+    assert published.status_code == 302
+    with app.app_context():
+        assert db.session.get(Resume, resume_id).slug == "one-custom-address"
