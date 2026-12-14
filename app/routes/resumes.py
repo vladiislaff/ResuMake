@@ -287,6 +287,40 @@ def export_pdf(resume_id):
             padding: 0 !important;
             box-shadow: none !important;
         }
+        /* WeasyPrint's CSS Grid support differs from browsers. Use a
+           predictable flex layout for horizontal header/contact rows. */
+        .resume-modern .resume-header,
+        .resume-executive .resume-header {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: flex-start !important;
+            gap: 14px 24px !important;
+        }
+        .resume-modern .resume-heading,
+        .resume-executive .executive-header-main {
+            flex: 1 1 65% !important;
+            min-width: 0 !important;
+        }
+        .resume-modern .resume-contact,
+        .resume-classic .resume-contact,
+        .resume-minimal .resume-contact,
+        .resume-executive .resume-contact {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 8px 18px !important;
+            width: 100% !important;
+        }
+        .resume-modern .resume-contact > span,
+        .resume-classic .resume-contact > span,
+        .resume-minimal .resume-contact > span,
+        .resume-executive .resume-contact > span {
+            display: inline-block !important;
+            width: auto !important;
+            flex: 0 1 auto !important;
+        }
         .pdf-branding {
             position: fixed;
             right: 0;
