@@ -14,8 +14,15 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    if app.config.get("APP_ENV") == "production" and not app.config.get("SECRET_KEY"):
-        raise RuntimeError("SECRET_KEY must be set when APP_ENV=production.")
+    if app.config.get("APP_ENV") == "production":
+        if not app.config.get("SECRET_KEY"):
+            raise RuntimeError("SECRET_KEY must be set when APP_ENV=production.")
+        app.config["SESSION_COOKIE_SECURE"] = True
+        app.config["REMEMBER_COOKIE_SECURE"] = True
+        app.config["SESSION_COOKIE_HTTPONLY"] = True
+        app.config["REMEMBER_COOKIE_HTTPONLY"] = True
+        app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+        app.config["PREFERRED_URL_SCHEME"] = "https"
 
     database_uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
     if database_uri.startswith("postgres://"):
