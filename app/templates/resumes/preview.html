@@ -14,6 +14,7 @@
         <form method="post" action="{{ url_for('resumes.select_template', resume_id=resume.id, template_id=template.id) }}"><button class="btn btn-primary btn-sm" type="submit">Использовать этот шаблон</button></form>
       {% endif %}
     {% else %}<span class="badge text-bg-success align-self-center">Текущий шаблон</span>{% endif %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('resumes.export_pdf', resume_id=resume.id) }}">Скачать PDF</a>
     <button class="btn btn-outline-dark btn-sm" type="button" onclick="window.print()">Печать</button>
   </div>
 </div>
