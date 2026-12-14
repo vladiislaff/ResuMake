@@ -283,6 +283,10 @@ def test_portfolio_management_page_uses_collapsible_sections_and_compact_project
     assert "<details" in body
     assert "Основная информация" in body
     assert "Проекты" in body
-    assert "Редактировать" in body
-    assert "Удалить" in body
+    assert "Редактировать" not in body
+    assert "rm-project-edit-label" not in body
+    assert "Сохранить изменения" in body
+    assert "data-bs-toggle=\"dropdown\"" in body
+    assert "Удалить проект" in body
+    assert "form=\"delete-project-" in body
     assert "Компактный проект" in body
