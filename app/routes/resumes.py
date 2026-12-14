@@ -278,6 +278,8 @@ def export_pdf(resume_id):
     stylesheet = CSS(filename=f"{css_path}/{template.css_path}")
     pdf_overrides = CSS(string="""
         @page { size: A4; margin: 14mm 12mm 18mm; }
+        body { background: #fff !important; }
+        body * { visibility: visible !important; }
         .resume-sheet {
             max-width: none !important;
             min-height: 0 !important;
