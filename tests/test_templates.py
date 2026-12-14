@@ -121,7 +121,8 @@ def test_one_plan_unlocks_premium_templates_for_only_one_resume(client, app):
 
     with app.app_context():
         user = db.session.query(User).filter_by(email="one-plan@example.com").one()
-        first_resume = db.session.query(Resume).filter_by(user_id=user.id).one()
+        user_id = user.id
+        first_resume = db.session.query(Resume).filter_by(user_id=user_id).one()
         first_resume_id = first_resume.id
         now = datetime.now(timezone.utc)
         db.session.add(Subscription(
@@ -146,4 +147,4 @@ def test_one_plan_unlocks_premium_templates_for_only_one_resume(client, app):
     assert "/subscription" in second_response.headers["Location"]
 
     with app.app_context():
-        assert db.session.query(Resume).filter_by(user_id=user.id).count() == 1
+        assert db.session.query(Resume).filter_by(user_id=user_id).count() == 1
