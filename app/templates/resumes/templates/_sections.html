@@ -22,7 +22,7 @@
 </section>
 {% endif %}
 {% if skills.get("items") %}
-<section class="resume-section"><h2>Навыки</h2><ul class="resume-skill-list">{% for skill in skills.items %}<li>{{ skill }}</li>{% endfor %}</ul></section>
+<section class="resume-section"><h2>Навыки</h2><ul class="resume-skill-list">{% for skill in skills["items"] %}<li>{{ skill }}</li>{% endfor %}</ul></section>
 {% endif %}
 {% if languages.get("entries") %}
 <section class="resume-section"><h2>Языки</h2><ul class="resume-plain-list">{% for entry in languages.entries %}<li><strong>{{ entry.language }}</strong>{% if entry.level %} — {{ entry.level }}{% endif %}</li>{% endfor %}</ul></section>
