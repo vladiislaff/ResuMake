@@ -7,7 +7,7 @@
 {% block title %}{{ page_title }} — ResuMake{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-8 col-lg-6">
+  <div class="col-md-8 col-lg-6"><div class="rm-auth-card">
     <a class="text-decoration-none" href="{{ url_for('resumes.index') }}">← К моим резюме</a>
     <h1 class="h2 mt-3 mb-4">{{ page_title }}</h1>
     <form method="post">
@@ -22,6 +22,6 @@
         <a class="btn btn-outline-secondary" href="{{ url_for('resumes.index') }}">Отмена</a>
       </div>
     </form>
-  </div>
+  </div></div>
 </div>
 {% endblock %}
