@@ -68,7 +68,7 @@ def get_default_template():
     return next(item for item in templates if item.name == "Современный")
 
 
-def has_active_premium_subscription(user_id):
+def has_active_premium_subscription(user_id, resume_id=None):
     subscriptions = db.session.scalars(
         select(Subscription).where(
             Subscription.user_id == user_id,
@@ -87,7 +87,17 @@ def has_active_premium_subscription(user_id):
         if end_date.tzinfo is None:
             end_date = end_date.replace(tzinfo=timezone.utc)
         if start_date <= now < end_date:
-            return True
+            if subscription.plan == "premium":
+                return True
+            if subscription.plan == "one" and resume_id is not None:
+                primary_resume_id = db.session.scalar(
+                    select(Resume.id)
+                    .where(Resume.user_id == user_id)
+                    .order_by(Resume.created_at.asc(), Resume.id.asc())
+                    .limit(1)
+                )
+                if primary_resume_id == resume_id:
+                    return True
     return False
 
 
@@ -182,7 +192,7 @@ def template_gallery(resume_id):
         resume=resume,
         templates=templates,
         descriptions=TEMPLATE_DESCRIPTIONS,
-        has_premium_access=has_active_premium_subscription(current_user.id),
+        has_premium_access=has_active_premium_subscription(current_user.id, resume.id),
     )
 
 
@@ -193,7 +203,7 @@ def select_template(resume_id, template_id):
     template = db.session.get(Template, template_id)
     if template is None:
         abort(404)
-    if template.is_premium and not has_active_premium_subscription(current_user.id):
+    if template.is_premium and not has_active_premium_subscription(current_user.id, resume.id):
         flash("Этот шаблон доступен только при активной Premium-подписке.", "warning")
         return redirect(url_for("resumes.template_gallery", resume_id=resume.id))
 
@@ -216,7 +226,7 @@ def preview(resume_id):
             abort(404)
     else:
         template = resume.template or get_default_template()
-        if template.is_premium and not has_active_premium_subscription(current_user.id):
+        if template.is_premium and not has_active_premium_subscription(current_user.id, resume.id):
             flash("Срок доступа к Premium-шаблону закончился. Выбери бесплатный вариант.", "warning")
             return redirect(url_for("resumes.template_gallery", resume_id=resume.id))
 
@@ -225,7 +235,7 @@ def preview(resume_id):
         "resumes/preview.html",
         resume=resume,
         template=template,
-        has_premium_access=has_active_premium_subscription(current_user.id),
+        has_premium_access=has_active_premium_subscription(current_user.id, resume.id),
         **preview_data,
     )
 
