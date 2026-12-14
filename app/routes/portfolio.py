@@ -203,7 +203,7 @@ def add_project():
         return redirect(url_for("portfolio.manage"))
     image_file, upload_error = save_image(request.files.get("image"))
     if upload_error:
-        flash(upload_error, "danger")
+        flash(_(upload_error), "danger")
         return redirect(url_for("portfolio.manage"))
 
     item = PortfolioItem(
@@ -229,17 +229,17 @@ def edit_project(item_id):
     description = request.form.get("description", "").strip()
     url = request.form.get("url", "").strip()
     if not title or len(title) > 160:
-        flash("Название проекта обязательно и не должно превышать 160 символов.", "danger")
+        flash(_("Название проекта обязательно и не должно превышать 160 символов."), "danger")
         return redirect(url_for("portfolio.manage"))
     if len(description) > 3000:
-        flash("Описание проекта не должно превышать 3000 символов.", "danger")
+        flash(_("Описание проекта не должно превышать 3000 символов."), "danger")
         return redirect(url_for("portfolio.manage"))
     if url and safe_url(url) is None:
-        flash("Ссылка на проект должна начинаться с https:// или http://.", "danger")
+        flash(_("Ссылка на проект должна начинаться с https:// или http://."), "danger")
         return redirect(url_for("portfolio.manage"))
     new_image, upload_error = save_image(request.files.get("image"))
     if upload_error:
-        flash(upload_error, "danger")
+        flash(_(upload_error), "danger")
         return redirect(url_for("portfolio.manage"))
 
     item.title = title
