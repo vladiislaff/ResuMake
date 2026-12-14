@@ -11,7 +11,7 @@
     <h1 class="h2 mb-1">{{ resume.title }}</h1>
     <p class="text-secondary mb-0">Изменения сохраняются при переходе между блоками.</p>
   </div>
-  <div class="d-flex align-items-center gap-3"><a class="btn btn-outline-primary btn-sm" href="{{ url_for('resumes.preview', resume_id=resume.id) }}" id="preview-resume">Предпросмотр</a><span id="save-status" class="small text-secondary" role="status" aria-live="polite">Все изменения загружены</span></div>
+  <div class="d-flex align-items-center gap-3"><span id="save-status" class="small text-secondary" role="status" aria-live="polite">Все изменения загружены</span></div>
 </div>
 
 <div class="row g-4">
@@ -54,9 +54,15 @@
               <input class="form-control" id="personal-email" type="email" data-field="email" autocomplete="email">
             </div>
             <div class="col-md-6">
-              <label class="form-label" for="personal-photo">Фото (путь или ссылка)</label>
-              <input class="form-control" id="personal-photo" data-field="photo">
-              <div class="form-text">Загрузка файла будет подключена отдельным этапом.</div>
+              <label class="form-label" for="personal-photo-file">Фотография</label>
+              <input class="form-control" id="personal-photo-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+              <input type="hidden" id="personal-photo" data-field="photo">
+              <div class="form-text">PNG, JPG или WEBP. Максимум 5 МБ.</div>
+              <div id="personal-photo-preview" class="rm-resume-photo-preview mt-3" {% if not photo_url %}hidden{% endif %}>
+                <img id="personal-photo-image" src="{{ photo_url or '' }}" alt="Фото для резюме">
+                <button type="button" class="btn btn-outline-danger btn-sm" id="remove-resume-photo">Удалить фото</button>
+              </div>
+              <div id="photo-upload-status" class="form-text" role="status" aria-live="polite"></div>
             </div>
             <div class="col-12">
               <label class="form-label" for="personal-messengers">Мессенджеры</label>
@@ -224,7 +230,7 @@
       label.textContent = labelText;
       const input = document.createElement(kind === "textarea" ? "textarea" : "input");
       input.className = "form-control";
-      if (kind === "textarea") input.rows = 3;
+      if (kind === "textarea") { input.rows = 6; input.classList.add("rm-entry-description"); }
       input.dataset.entryField = key;
       input.value = values[key] || "";
       label.append(input);
@@ -352,11 +358,58 @@
   });
 
   document.getElementById("about-text").addEventListener("input", updateAboutCounter);
-  document.getElementById("save-section").addEventListener("click", () => saveSection(activeType));
-  document.getElementById("preview-resume").addEventListener("click", async event => {
-    event.preventDefault();
-    if (await saveSection(activeType)) window.location.href = event.currentTarget.href;
+
+  const photoFileInput = document.getElementById("personal-photo-file");
+  const photoValueInput = document.getElementById("personal-photo");
+  const photoPreview = document.getElementById("personal-photo-preview");
+  const photoImage = document.getElementById("personal-photo-image");
+  const photoStatus = document.getElementById("photo-upload-status");
+  const initialPhotoUrl = {{ photo_url|tojson }};
+
+  async function updatePhoto(formData) {
+    photoStatus.textContent = "Обновляю фотографию...";
+    photoStatus.className = "form-text text-secondary";
+    try {
+      const response = await fetch("/resumes/" + resumeId + "/photo", {
+        method: "POST",
+        body: formData
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Не удалось загрузить фотографию.");
+      photoValueInput.value = result.photo;
+      sectionData.personal = sectionData.personal || {};
+      sectionData.personal.photo = result.photo;
+      if (result.url) {
+        photoImage.src = result.url;
+        photoPreview.hidden = false;
+      } else {
+        photoImage.removeAttribute("src");
+        photoPreview.hidden = true;
+      }
+      photoStatus.textContent = result.url ? "Фотография загружена." : "Фотография удалена.";
+      photoStatus.className = "form-text text-success";
+    } catch (error) {
+      photoStatus.textContent = error.message;
+      photoStatus.className = "form-text text-danger";
+      photoFileInput.value = "";
+    }
+  }
+
+  photoFileInput.addEventListener("change", () => {
+    if (!photoFileInput.files.length) return;
+    const formData = new FormData();
+    formData.append("photo", photoFileInput.files[0]);
+    updatePhoto(formData);
   });
+
+  document.getElementById("remove-resume-photo").addEventListener("click", () => {
+    const formData = new FormData();
+    formData.append("remove", "1");
+    updatePhoto(formData);
+    photoFileInput.value = "";
+  });
+
+  document.getElementById("save-section").addEventListener("click", () => saveSection(activeType));
   document.getElementById("previous-section").addEventListener("click", async () => {
     const index = sectionTypes.indexOf(activeType);
     if (index > 0 && await saveSection(activeType)) activate(sectionTypes[index - 1]);
@@ -369,6 +422,10 @@
   });
 
   hydrate();
+  if (initialPhotoUrl) {
+    photoImage.src = initialPhotoUrl;
+    photoPreview.hidden = false;
+  }
   activate(activeType);
 })();
 </script>
