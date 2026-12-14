@@ -154,3 +154,26 @@ def test_auth_flash_messages_are_translated_to_english(client):
     assert "Enter a valid email address." in registration_body
     assert "Password must be at least 8 characters long." in registration_body
     assert "Passwords do not match." in registration_body
+
+def test_auth_flash_messages_are_translated_to_english(client):
+    client.post("/language/en")
+
+    invalid_login = client.post("/login", data={
+        "email": "missing@example.com",
+        "password": "wrong-password",
+    })
+    login_body = invalid_login.get_data(as_text=True)
+    assert invalid_login.status_code == 401
+    assert "Invalid email or password." in login_body
+    assert "Неверный email или пароль." not in login_body
+
+    invalid_registration = client.post("/register", data={
+        "email": "not-an-email",
+        "password": "short",
+        "password_confirm": "different",
+    })
+    registration_body = invalid_registration.get_data(as_text=True)
+    assert invalid_registration.status_code == 400
+    assert "Enter a valid email address." in registration_body
+    assert "Password must be at least 8 characters long." in registration_body
+    assert "Passwords do not match." in registration_body
