@@ -36,7 +36,7 @@ def safe_url(value):
 
 def normalize_slug(value):
     value = (value or "").strip().lower()
-    value = re.sub(r"\\s+", "-", value)
+    value = re.sub(r"\s+", "-", value)
     value = re.sub(r"[^a-z0-9-]", "-", value)
     value = re.sub(r"-{2,}", "-", value).strip("-")
     if not 3 <= len(value) <= 80:
@@ -63,8 +63,8 @@ def save_image(file_storage):
     signature = file_storage.stream.read(12)
     file_storage.stream.seek(0)
     valid_signature = (
-        (extension == "png" and signature.startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
-        or (extension in ("jpg", "jpeg") and signature.startswith(b"\\xff\\xd8\\xff"))
+        (extension == "png" and signature.startswith(b"\x89PNG\r\n\x1a\n"))
+        or (extension in ("jpg", "jpeg") and signature.startswith(b"\xff\xd8\xff"))
         or (extension == "webp" and signature.startswith(b"RIFF") and signature[8:12] == b"WEBP")
     )
     if not valid_signature:
