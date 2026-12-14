@@ -11,6 +11,7 @@ from sqlalchemy import select
 from werkzeug.utils import secure_filename
 
 from ..extensions import db
+from ..i18n import translate as _
 from ..models import Export, Resume, Section, Subscription, Template, utcnow
 from .main import get_current_plan
 
@@ -62,12 +63,12 @@ def resume_upload_directory():
 
 def save_resume_photo(file_storage):
     if file_storage is None or not file_storage.filename:
-        return None, "Выбери файл изображения."
+        return None, _("Выбери файл изображения.")
     safe_name = secure_filename(file_storage.filename)
     extension = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else ""
     expected_mimetype = RESUME_IMAGE_TYPES.get(extension)
     if expected_mimetype is None or file_storage.mimetype != expected_mimetype:
-        return None, "Допустимы изображения PNG, JPG и WEBP."
+        return None, _("Допустимы изображения PNG, JPG и WEBP.")
     signature = file_storage.stream.read(12)
     file_storage.stream.seek(0)
     valid_signature = (
@@ -76,7 +77,7 @@ def save_resume_photo(file_storage):
         or (extension == "webp" and signature.startswith(b"RIFF") and signature[8:12] == b"WEBP")
     )
     if not valid_signature:
-        return None, "Файл не похож на изображение указанного формата."
+        return None, _("Файл не похож на изображение указанного формата.")
     filename = f"{uuid4().hex}.{extension}"
     file_storage.save(resume_upload_directory() / filename)
     return filename, None
@@ -284,23 +285,23 @@ def create():
         .limit(1)
     )
     if current_plan != "premium" and existing_resume_id is not None:
-        flash("На тарифах Free и One доступно одно резюме. Для создания дополнительных резюме выбери Premium.", "warning")
+        flash(_("На тарифах Free и One доступно одно резюме. Для создания дополнительных резюме выбери Premium."), "warning")
         return redirect(url_for("main.subscription"))
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if not title:
-            flash("Название резюме не может быть пустым.", "danger")
+            flash(_("Название резюме не может быть пустым."), "danger")
             return render_template("resumes/form.html", resume=None, title=title), 400
         if len(title) > 160:
-            flash("Название не должно превышать 160 символов.", "danger")
+            flash(_("Название не должно превышать 160 символов."), "danger")
             return render_template("resumes/form.html", resume=None, title=title), 400
 
         default_template = get_default_template()
         resume = Resume(user_id=current_user.id, title=title, template_id=default_template.id)
         db.session.add(resume)
         db.session.commit()
-        flash("Резюме создано.", "success")
+        flash(_("Резюме создано."), "success")
         return redirect(url_for("resumes.show", resume_id=resume.id))
     return render_template("resumes/form.html", resume=None, title="")
 
@@ -356,7 +357,7 @@ def update_resume_photo(resume_id):
 
     filename, error = save_resume_photo(request.files.get("photo"))
     if error:
-        return jsonify(error=error), 400
+        return jsonify(error=_(error)), 400
 
     content["photo"] = f"upload:{filename}"
     section.content = content
@@ -391,13 +392,13 @@ def select_template(resume_id, template_id):
     if template is None:
         abort(404)
     if template.is_premium and not has_active_premium_subscription(current_user.id, resume.id):
-        flash("Этот шаблон доступен только при активной Premium-подписке.", "warning")
+        flash(_("Этот шаблон доступен только при активной Premium-подписке."), "warning")
         return redirect(url_for("resumes.template_gallery", resume_id=resume.id))
 
     resume.template_id = template.id
     resume.updated_at = utcnow()
     db.session.commit()
-    flash(f"Шаблон «{template.name}» выбран.", "success")
+    flash(_("Шаблон «{name}» выбран.").format(name=_(template.name)), "success")
     return redirect(url_for("resumes.preview", resume_id=resume.id))
 
 
@@ -414,7 +415,7 @@ def preview(resume_id):
     else:
         template = resume.template or get_default_template()
         if template.is_premium and not has_active_premium_subscription(current_user.id, resume.id):
-            flash("Срок доступа к Premium-шаблону закончился. Выбери бесплатный вариант.", "warning")
+            flash(_("Срок доступа к Premium-шаблону закончился. Выбери бесплатный вариант."), "warning")
             return redirect(url_for("resumes.template_gallery", resume_id=resume.id))
 
     preview_data = get_resume_preview_data(resume)
@@ -436,7 +437,7 @@ def export_pdf(resume_id):
 
     has_premium_access = has_active_premium_subscription(current_user.id, resume.id)
     if template.is_premium and not has_premium_access:
-        flash("Для экспорта из этого шаблона нужна активная Premium-подписка.", "warning")
+        flash(_("Для экспорта из этого шаблона нужна активная Premium-подписка."), "warning")
         return redirect(url_for("resumes.template_gallery", resume_id=resume.id))
 
     try:
@@ -563,19 +564,19 @@ def publish(resume_id):
     if requested_slug and has_active_premium_plan(current_user.id):
         slug = normalize_resume_slug(requested_slug)
         if slug is None:
-            flash("Адрес должен содержать 3–120 символов: латинские буквы, цифры и дефисы.", "danger")
+            flash(_("Адрес должен содержать 3–120 символов: латинские буквы, цифры и дефисы."), "danger")
             return redirect(url_for("resumes.show", resume_id=resume.id))
 
         duplicate = db.session.scalar(
             select(Resume.id).where(Resume.slug == slug, Resume.id != resume.id)
         )
         if duplicate is not None:
-            flash("Этот публичный адрес уже занят. Выбери другой.", "danger")
+            flash(_("Этот публичный адрес уже занят. Выбери другой."), "danger")
             return redirect(url_for("resumes.show", resume_id=resume.id))
         resume.slug = slug
     elif requested_slug:
         # Free users may publish, but their custom slug is ignored.
-        flash("Собственный адрес доступен только на тарифе Premium. Использован автоматический адрес.", "warning")
+        flash(_("Собственный адрес доступен только на тарифе Premium. Использован автоматический адрес."), "warning")
 
     if not resume.slug:
         resume.slug = f"resume-{resume.id}"
@@ -583,7 +584,7 @@ def publish(resume_id):
     resume.status = "published"
     resume.updated_at = utcnow()
     db.session.commit()
-    flash("Резюме опубликовано. Теперь оно доступно по публичной ссылке.", "success")
+    flash(_("Резюме опубликовано. Теперь оно доступно по публичной ссылке."), "success")
     return redirect(url_for("resumes.show", resume_id=resume.id))
 
 
@@ -594,7 +595,7 @@ def unpublish(resume_id):
     resume.status = "draft"
     resume.updated_at = utcnow()
     db.session.commit()
-    flash("Публикация снята. Публичная ссылка больше не открывается.", "success")
+    flash(_("Публикация снята. Публичная ссылка больше не открывается."), "success")
     return redirect(url_for("resumes.show", resume_id=resume.id))
 
 
@@ -612,7 +613,7 @@ def update_visibility(resume_id):
 
     resume.updated_at = utcnow()
     db.session.commit()
-    flash("Настройки видимости сохранены.", "success")
+    flash(_("Настройки видимости сохранены."), "success")
     return redirect(url_for("resumes.show", resume_id=resume.id))
 
 
@@ -677,7 +678,7 @@ def edit(resume_id):
             return render_template("resumes/form.html", resume=resume, title=title), 400
         resume.title = title
         db.session.commit()
-        flash("Название резюме обновлено.", "success")
+        flash(_("Название резюме обновлено."), "success")
         return redirect(url_for("resumes.show", resume_id=resume.id))
     return render_template("resumes/form.html", resume=resume, title=resume.title)
 
@@ -691,5 +692,5 @@ def delete(resume_id):
             delete_resume_photo((section.content or {}).get("photo"))
     db.session.delete(resume)
     db.session.commit()
-    flash("Резюме удалено.", "info")
+    flash(_("Резюме удалено."), "info")
     return redirect(url_for("resumes.index"))
