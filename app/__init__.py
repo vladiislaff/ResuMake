@@ -1,7 +1,10 @@
 import os
-from flask import Flask
+from urllib.parse import urlparse
+
+from flask import Flask, redirect, request, session, url_for
 from .config import Config
 from .extensions import db, migrate, login_manager, bcrypt
+from .i18n import SUPPORTED_LOCALES, get_locale, translate
 
 
 def create_app(test_config=None):
@@ -35,6 +38,30 @@ def create_app(test_config=None):
     app.register_blueprint(portfolio_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(account_bp)
+
+    @app.before_request
+    def select_locale():
+        if session.get("locale") not in SUPPORTED_LOCALES:
+            session["locale"] = app.config.get("DEFAULT_LOCALE", "ru")
+
+    @app.context_processor
+    def inject_locale():
+        locale = get_locale()
+        return {
+            "current_locale": locale,
+            "_": lambda message: translate(message, locale),
+        }
+
+    @app.post("/language/<locale>")
+    def set_language(locale):
+        if locale in SUPPORTED_LOCALES:
+            session["locale"] = locale
+        referrer = request.referrer
+        if referrer:
+            parsed = urlparse(referrer)
+            if parsed.netloc == request.host and parsed.scheme in ("http", "https"):
+                return redirect(referrer)
+        return redirect(url_for("main.index"))
 
     @login_manager.user_loader
     def load_user(user_id):
