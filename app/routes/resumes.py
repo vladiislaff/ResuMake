@@ -86,10 +86,18 @@ def delete_resume_photo(value):
     if not isinstance(value, str) or not value.startswith("upload:"):
         return
     filename = value.removeprefix("upload:")
-    if Path(filename).name != filename:
+    if not filename or Path(filename).name != filename or "\\" in filename:
         return
+    # A copied or manually shared photo must remain until its last reference is gone.
+    for section in db.session.scalars(select(Section)).all():
+        if section.section_type == "personal" and (section.content or {}).get("photo") == value:
+            return
     try:
-        (resume_upload_directory() / filename).unlink(missing_ok=True)
+        upload_dir = resume_upload_directory().resolve()
+        target = (upload_dir / filename).resolve()
+        if target.parent != upload_dir:
+            return
+        (upload_dir / filename).unlink(missing_ok=True)
     except OSError:
         current_app.logger.exception("Could not remove resume photo %s", filename)
 
@@ -736,10 +744,14 @@ def edit(resume_id):
 @login_required
 def delete(resume_id):
     resume = get_owned_resume_or_404(resume_id)
-    for section in resume.sections:
-        if section.section_type == "personal":
-            delete_resume_photo((section.content or {}).get("photo"))
+    photo_values = [
+        (section.content or {}).get("photo")
+        for section in resume.sections
+        if section.section_type == "personal"
+    ]
     db.session.delete(resume)
     db.session.commit()
+    for photo_value in photo_values:
+        delete_resume_photo(photo_value)
     flash(_("Резюме удалено."), "info")
     return redirect(url_for("resumes.index"))
