@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Пользователь {{ user.email }} — Администрирование{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a class="text-decoration-none" href="{{ url_for('admin.users') }}">← К списку пользователей</a>
+  <h1 class="h2 mt-3">{{ user.full_name or user.email }}</h1>
+  <p class="text-secondary mb-0">{{ user.email }} · роль: {{ user.role }} · регистрация: {{ user.created_at.strftime("%d.%m.%Y") }}</p>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5">Резюме ({{ resumes|length }})</h2>
+  {% for resume in resumes %}
+    <div class="border rounded p-3 mb-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <strong>{{ resume.title }}</strong>
+          <div class="small text-secondary">#{{ resume.id }} · {{ "Опубликовано" if resume.status == "published" else "Черновик" }} · {{ resume.updated_at.strftime("%d.%m.%Y %H:%M") }}</div>
+          {% if resume.slug %}<a class="small" href="{{ url_for('public.public_resume', slug=resume.slug, _external=True) }}" target="_blank" rel="noopener">Публичная ссылка</a>{% endif %}
+        </div>
+        {% if resume.status == "published" %}
+        <form method="post" action="{{ url_for('admin.hide_resume', resume_id=resume.id) }}" onsubmit="return confirm('Скрыть это резюме?');">
+          <button class="btn btn-outline-danger btn-sm" type="submit">Скрыть</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}<p class="text-secondary mb-0">У пользователя пока нет резюме.</p>{% endfor %}
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="h5">Портфолио</h2>
+  {% if portfolio %}
+    <p class="mb-1"><strong>/p/{{ portfolio.slug or "без адреса" }}</strong></p>
+    <p class="text-secondary small">{{ "Опубликовано" if portfolio.is_published else "Черновик" }} · проектов: {{ portfolio.items|length }}</p>
+    {% if portfolio.is_published %}
+    <form method="post" action="{{ url_for('admin.hide_portfolio', portfolio_id=portfolio.id) }}" onsubmit="return confirm('Скрыть портфолио?');">
+      <button class="btn btn-outline-danger btn-sm" type="submit">Скрыть портфолио</button>
+    </form>
+    {% endif %}
+  {% else %}<p class="text-secondary mb-0">Пользователь ещё не создал портфолио.</p>{% endif %}
+</div></div>
+{% endblock %}
