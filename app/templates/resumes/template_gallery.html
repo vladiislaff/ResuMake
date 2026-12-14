@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Шаблоны — {{ resume.title }} — ResuMake{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 rm-page-heading">
   <div>
     <a class="text-decoration-none" href="{{ url_for('resumes.show', resume_id=resume.id) }}">← К резюме</a>
-    <p class="text-secondary mt-3 mb-1">Оформление резюме</p>
+    <p class="eyebrow mt-3">Оформление резюме</p>
     <h1 class="h2 mb-1">Выбери шаблон</h1>
     <p class="text-secondary mb-0">Три шаблона доступны бесплатно. Ещё два входят в Premium.</p>
   </div>
