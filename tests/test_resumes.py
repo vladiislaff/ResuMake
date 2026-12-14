@@ -224,3 +224,32 @@ def test_user_cannot_save_section_to_another_users_resume(client, app):
         json={"content": {"text": "Не должно сохраниться"}},
     )
     assert response.status_code == 404
+
+
+
+def test_user_can_open_resume_editor_and_save_personal_section(client, app):
+    client.post("/register", data={
+        "email": "editor@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Резюме для редактора"})
+
+    with app.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    editor_response = client.get(f"/resumes/{resume_id}/editor")
+    assert editor_response.status_code == 200
+    assert "Личные данные" in editor_response.get_data(as_text=True)
+    assert "Опыт работы" in editor_response.get_data(as_text=True)
+
+    save_response = client.put(
+        f"/resumes/{resume_id}/sections/personal",
+        json={"content": {
+            "full_name": "Иван Иванов",
+            "desired_position": "Python-разработчик",
+            "city": "Варшава",
+        }},
+    )
+    assert save_response.status_code == 201
+    assert save_response.json["content"]["full_name"] == "Иван Иванов"
