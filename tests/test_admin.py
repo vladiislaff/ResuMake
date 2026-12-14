@@ -142,3 +142,38 @@ def test_admin_can_view_users_and_hide_published_content(client, app):
     with app.app_context():
         assert db.session.get(Resume, resume_id).status == "draft"
         assert db.session.get(Portfolio, portfolio_id).is_published is False
+
+
+def test_admin_pages_are_translated_to_english(client, app):
+    make_admin(client, app, "english-admin@example.com")
+    client.post("/language/en")
+
+    dashboard = client.get("/admin/")
+    assert dashboard.status_code == 200
+    dashboard_body = dashboard.get_data(as_text=True)
+    assert "Admin panel" in dashboard_body
+    assert "Service management" in dashboard_body
+    assert "Manage templates" in dashboard_body
+    assert "Административная панель" not in dashboard_body
+
+    users = client.get("/admin/users")
+    assert users.status_code == 200
+    users_body = users.get_data(as_text=True)
+    assert "Browse accounts and open their resumes and portfolios." in users_body
+    assert "Пользователи" not in users_body
+
+    templates = client.get("/admin/templates")
+    assert templates.status_code == 200
+    templates_body = templates.get_data(as_text=True)
+    assert "Existing templates" in templates_body
+    assert "Premium only" in templates_body
+    assert "Управление шаблонами" not in templates_body
+
+    with app.app_context():
+        admin = db.session.query(User).filter_by(email="english-admin@example.com").one()
+        admin_id = admin.id
+    detail = client.get(f"/admin/users/{admin_id}")
+    assert detail.status_code == 200
+    detail_body = detail.get_data(as_text=True)
+    assert "User details" in detail_body
+    assert "This user has no resumes yet." in detail_body
