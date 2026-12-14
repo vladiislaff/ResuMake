@@ -121,6 +121,17 @@ _EN_TRANSLATIONS = {
     "Точно удалить аккаунт и все связанные данные? Это действие нельзя отменить.": "Are you sure you want to delete your account and all related data? This cannot be undone.",
     "Введи слово УДАЛИТЬ": "Type DELETE to confirm",
     "Удалить аккаунт навсегда": "Delete account permanently",
+    "Твоя работа": "Your work",
+    "Опубликовано": "Published",
+    "Черновик": "Draft",
+    "Создано:": "Created:",
+    "Открыть": "Open",
+    "Переименовать": "Rename",
+    "Удалить это резюме?": "Delete this resume?",
+    "Удалить": "Delete",
+    "Пока нет резюме": "No resumes yet",
+    "Создай первое резюме — его можно будет заполнить и оформить позже.": "Create your first resume. You can fill it in and style it later."
+
 }
 
 def get_locale():
