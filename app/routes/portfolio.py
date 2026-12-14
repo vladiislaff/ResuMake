@@ -1,14 +1,27 @@
 import re
+from pathlib import Path
 from urllib.parse import urlparse
+from uuid import uuid4
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint, abort, current_app, flash, redirect, render_template, request,
+    send_from_directory, url_for,
+)
 from flask_login import current_user, login_required
 from sqlalchemy import select
+from werkzeug.utils import secure_filename
 
 from ..extensions import db
 from ..models import Portfolio, PortfolioItem
 
 portfolio_bp = Blueprint("portfolio", __name__)
+
+ALLOWED_IMAGE_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+}
 
 
 def safe_url(value):
@@ -23,7 +36,7 @@ def safe_url(value):
 
 def normalize_slug(value):
     value = (value or "").strip().lower()
-    value = re.sub(r"\s+", "-", value)
+    value = re.sub(r"\\s+", "-", value)
     value = re.sub(r"[^a-z0-9-]", "-", value)
     value = re.sub(r"-{2,}", "-", value).strip("-")
     if not 3 <= len(value) <= 80:
@@ -31,6 +44,41 @@ def normalize_slug(value):
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value):
         return None
     return value
+
+
+def upload_directory():
+    path = Path(current_app.instance_path) / "portfolio_uploads"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def save_image(file_storage):
+    if file_storage is None or not file_storage.filename:
+        return None, None
+    safe_name = secure_filename(file_storage.filename)
+    extension = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else ""
+    expected_mimetype = ALLOWED_IMAGE_TYPES.get(extension)
+    if expected_mimetype is None or file_storage.mimetype != expected_mimetype:
+        return None, "Допустимы изображения PNG, JPG и WEBP."
+    filename = f"{uuid4().hex}.{extension}"
+    file_storage.save(upload_directory() / filename)
+    return filename, None
+
+
+def delete_image(filename):
+    if not filename:
+        return
+    safe_name = Path(filename).name
+    if safe_name != filename:
+        return
+    try:
+        (upload_directory() / safe_name).unlink(missing_ok=True)
+    except OSError:
+        current_app.logger.exception("Could not remove portfolio image %s", safe_name)
+
+
+def image_url(filename):
+    return url_for("portfolio.uploaded_image", filename=filename) if filename else None
 
 
 def get_or_create_portfolio():
@@ -54,6 +102,13 @@ def get_owned_portfolio_item_or_404(portfolio, item_id):
     if item is None:
         abort(404)
     return item
+
+
+@portfolio_bp.get("/portfolio/uploads/<path:filename>")
+def uploaded_image(filename):
+    if Path(filename).name != filename:
+        abort(404)
+    return send_from_directory(upload_directory(), filename)
 
 
 @portfolio_bp.get("/portfolio")
@@ -98,10 +153,22 @@ def save_profile():
             return redirect(url_for("portfolio.manage"))
         links[key] = safe_url(raw_value)
 
+    avatar_file = request.files.get("avatar")
+    new_avatar, upload_error = save_image(avatar_file)
+    if upload_error:
+        flash(upload_error, "danger")
+        return redirect(url_for("portfolio.manage"))
+
     current_user.full_name = full_name or None
     portfolio.bio = bio
     portfolio.slug = slug
     portfolio.social_links = links
+    if request.form.get("remove_avatar") == "1":
+        delete_image(portfolio.avatar_path)
+        portfolio.avatar_path = None
+    elif new_avatar:
+        delete_image(portfolio.avatar_path)
+        portfolio.avatar_path = new_avatar
     db.session.commit()
     flash("Данные портфолио сохранены.", "success")
     return redirect(url_for("portfolio.manage"))
@@ -123,12 +190,17 @@ def add_project():
     if url and safe_url(url) is None:
         flash("Ссылка на проект должна начинаться с https:// или http://.", "danger")
         return redirect(url_for("portfolio.manage"))
+    image_file, upload_error = save_image(request.files.get("image"))
+    if upload_error:
+        flash(upload_error, "danger")
+        return redirect(url_for("portfolio.manage"))
 
     item = PortfolioItem(
         portfolio_id=portfolio.id,
         title=title,
         description=description,
         url=safe_url(url),
+        image_path=image_file,
         position=max((entry.position for entry in portfolio.items), default=-1) + 1,
     )
     db.session.add(item)
@@ -137,11 +209,48 @@ def add_project():
     return redirect(url_for("portfolio.manage"))
 
 
+@portfolio_bp.post("/portfolio/projects/<int:item_id>/edit")
+@login_required
+def edit_project(item_id):
+    portfolio = get_or_create_portfolio()
+    item = get_owned_portfolio_item_or_404(portfolio, item_id)
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    url = request.form.get("url", "").strip()
+    if not title or len(title) > 160:
+        flash("Название проекта обязательно и не должно превышать 160 символов.", "danger")
+        return redirect(url_for("portfolio.manage"))
+    if len(description) > 3000:
+        flash("Описание проекта не должно превышать 3000 символов.", "danger")
+        return redirect(url_for("portfolio.manage"))
+    if url and safe_url(url) is None:
+        flash("Ссылка на проект должна начинаться с https:// или http://.", "danger")
+        return redirect(url_for("portfolio.manage"))
+    new_image, upload_error = save_image(request.files.get("image"))
+    if upload_error:
+        flash(upload_error, "danger")
+        return redirect(url_for("portfolio.manage"))
+
+    item.title = title
+    item.description = description
+    item.url = safe_url(url)
+    if request.form.get("remove_image") == "1":
+        delete_image(item.image_path)
+        item.image_path = None
+    elif new_image:
+        delete_image(item.image_path)
+        item.image_path = new_image
+    db.session.commit()
+    flash("Проект обновлён.", "success")
+    return redirect(url_for("portfolio.manage"))
+
+
 @portfolio_bp.post("/portfolio/projects/<int:item_id>/delete")
 @login_required
 def delete_project(item_id):
     portfolio = get_or_create_portfolio()
     item = get_owned_portfolio_item_or_404(portfolio, item_id)
+    delete_image(item.image_path)
     db.session.delete(item)
     db.session.commit()
     flash("Проект удалён.", "success")
@@ -189,4 +298,6 @@ def public_portfolio(slug):
         "portfolio/public.html",
         portfolio=portfolio,
         social_links=social_links,
+        avatar_url=image_url(portfolio.avatar_path),
+        project_image_urls={item.id: image_url(item.image_path) for item in portfolio.items},
     )
