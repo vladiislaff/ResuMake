@@ -8,3 +8,7 @@ migrate = Migrate()
 login_manager = LoginManager()
 login_manager.login_view = "main.index"
 bcrypt = Bcrypt()
+
+from flask_wtf.csrf import CSRFProtect
+
+csrf = CSRFProtect()
