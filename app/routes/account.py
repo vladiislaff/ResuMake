@@ -6,7 +6,7 @@ from flask_login import current_user, login_required, logout_user
 from sqlalchemy import func, select
 
 from ..extensions import db
-from ..models import Portfolio, PortfolioItem, User
+from ..models import Portfolio, User
 
 account_bp = Blueprint("account", __name__, url_prefix="/account")
 EMAIL_RE = re.compile(r"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
