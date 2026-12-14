@@ -185,7 +185,7 @@ def test_user_can_upload_avatar_and_see_it_on_public_portfolio(client, app):
             "github": "",
             "linkedin": "",
             "website": "",
-            "avatar": (BytesIO(b"\\x89PNG\\r\\n\\x1a\\n" + b"fake-png-content"), "avatar.png", "image/png"),
+            "avatar": (BytesIO(b"\x89PNG\r\n\x1a\n" + b"fake-png-content"), "avatar.png", "image/png"),
         },
         content_type="multipart/form-data",
     )
@@ -201,7 +201,7 @@ def test_user_can_upload_avatar_and_see_it_on_public_portfolio(client, app):
     assert b"/portfolio/uploads/" in public_response.data
     image_response = client.get(f"/portfolio/uploads/{filename}")
     assert image_response.status_code == 200
-    assert image_response.data == b"\\x89PNG\\r\\n\\x1a\\n" + b"fake-png-content"
+    assert image_response.data == b"\x89PNG\r\n\x1a\n" + b"fake-png-content"
 
 
 def test_user_can_add_and_edit_project_with_image(client, app):
@@ -215,7 +215,7 @@ def test_user_can_add_and_edit_project_with_image(client, app):
             "title": "Старый проект",
             "description": "Старое описание",
             "url": "",
-            "image": (BytesIO(b"RIFF" + b"\\x00\\x00\\x00\\x00" + b"WEBP" + b"project-image"), "project.webp", "image/webp"),
+            "image": (BytesIO(b"RIFF" + b"\x00\x00\x00\x00" + b"WEBP" + b"project-image"), "project.webp", "image/webp"),
         },
         content_type="multipart/form-data",
     )
