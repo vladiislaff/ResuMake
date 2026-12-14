@@ -1,11 +1,14 @@
 from datetime import timezone
 from io import BytesIO
+from pathlib import Path
 import re
+from uuid import uuid4
 from urllib.parse import urlparse
 
-from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, send_file, send_from_directory, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import select
+from werkzeug.utils import secure_filename
 
 from ..extensions import db
 from ..models import Export, Resume, Section, Subscription, Template, utcnow
@@ -42,6 +45,63 @@ DEFAULT_TEMPLATES = (
      "html_path": "resumes/templates/executive.html", "css_path": "css/resumes/templates.css",
      "is_premium": True},
 )
+
+RESUME_IMAGE_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+}
+
+
+def resume_upload_directory():
+    path = Path(current_app.instance_path) / "resume_uploads"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def save_resume_photo(file_storage):
+    if file_storage is None or not file_storage.filename:
+        return None, "Выбери файл изображения."
+    safe_name = secure_filename(file_storage.filename)
+    extension = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else ""
+    expected_mimetype = RESUME_IMAGE_TYPES.get(extension)
+    if expected_mimetype is None or file_storage.mimetype != expected_mimetype:
+        return None, "Допустимы изображения PNG, JPG и WEBP."
+    signature = file_storage.stream.read(12)
+    file_storage.stream.seek(0)
+    valid_signature = (
+        (extension == "png" and signature.startswith(b"\x89PNG\r\n\x1a\n"))
+        or (extension in ("jpg", "jpeg") and signature.startswith(b"\xff\xd8\xff"))
+        or (extension == "webp" and signature.startswith(b"RIFF") and signature[8:12] == b"WEBP")
+    )
+    if not valid_signature:
+        return None, "Файл не похож на изображение указанного формата."
+    filename = f"{uuid4().hex}.{extension}"
+    file_storage.save(resume_upload_directory() / filename)
+    return filename, None
+
+
+def delete_resume_photo(value):
+    if not isinstance(value, str) or not value.startswith("upload:"):
+        return
+    filename = value.removeprefix("upload:")
+    if Path(filename).name != filename:
+        return
+    try:
+        (resume_upload_directory() / filename).unlink(missing_ok=True)
+    except OSError:
+        current_app.logger.exception("Could not remove resume photo %s", filename)
+
+
+def resume_photo_url(value):
+    if isinstance(value, str) and value.startswith("upload:"):
+        filename = value.removeprefix("upload:")
+        if Path(filename).name == filename:
+            return url_for("resumes.uploaded_photo", filename=filename)
+        return None
+    return safe_external_url(value)
+
 
 TEMPLATE_DESCRIPTIONS = {
     "Современный": "Аккуратная структура с заметным заголовком и удобной иерархией разделов.",
@@ -144,7 +204,7 @@ def get_resume_preview_data(resume, public_only=False):
         "skills": section_data.get("skills", {}),
         "languages": section_data.get("languages", {}),
         "links": links,
-        "photo_url": safe_external_url(personal.get("photo")),
+        "photo_url": resume_photo_url(personal.get("photo")),
     }
 
 
@@ -250,7 +310,63 @@ def create():
 def editor(resume_id):
     resume = get_owned_resume_or_404(resume_id)
     section_data = {item.section_type: item.content for item in resume.sections}
-    return render_template("resumes/editor.html", resume=resume, section_data=section_data)
+    return render_template(
+        "resumes/editor.html",
+        resume=resume,
+        section_data=section_data,
+        photo_url=resume_photo_url(section_data.get("personal", {}).get("photo")),
+    )
+
+
+@resumes_bp.get("/uploads/<path:filename>")
+def uploaded_photo(filename):
+    if Path(filename).name != filename:
+        abort(404)
+    return send_from_directory(resume_upload_directory(), filename)
+
+
+@resumes_bp.post("/<int:resume_id>/photo")
+@login_required
+def update_resume_photo(resume_id):
+    resume = get_owned_resume_or_404(resume_id)
+    section = db.session.scalar(
+        select(Section).where(
+            Section.resume_id == resume.id,
+            Section.section_type == "personal",
+        )
+    )
+    if section is None:
+        section = Section(
+            resume_id=resume.id,
+            section_type="personal",
+            position=SECTION_TYPES.index("personal"),
+            content={},
+        )
+        db.session.add(section)
+
+    content = dict(section.content or {})
+    old_photo = content.get("photo")
+    if request.form.get("remove") == "1":
+        content["photo"] = ""
+        section.content = content
+        resume.updated_at = utcnow()
+        db.session.commit()
+        delete_resume_photo(old_photo)
+        return jsonify(photo="", url="")
+
+    filename, error = save_resume_photo(request.files.get("photo"))
+    if error:
+        return jsonify(error=error), 400
+
+    content["photo"] = f"upload:{filename}"
+    section.content = content
+    resume.updated_at = utcnow()
+    db.session.commit()
+    delete_resume_photo(old_photo)
+    return jsonify(
+        photo=content["photo"],
+        url=url_for("resumes.uploaded_photo", filename=filename),
+    )
 
 
 @resumes_bp.get("/<int:resume_id>/templates")
@@ -330,9 +446,14 @@ def export_pdf(resume_id):
         abort(503, description="Экспорт PDF временно недоступен: WeasyPrint не установлен.")
 
     preview_data = get_resume_preview_data(resume)
-    # Do not let server-side PDF rendering fetch arbitrary user-supplied image URLs.
-    # The browser preview can still display the user's external photo URL.
-    preview_data["photo_url"] = None
+    # Only locally uploaded photos are embedded into PDFs; external URLs are not fetched.
+    photo_value = preview_data["personal"].get("photo")
+    if isinstance(photo_value, str) and photo_value.startswith("upload:"):
+        filename = photo_value.removeprefix("upload:")
+        photo_path = resume_upload_directory() / filename
+        preview_data["photo_url"] = photo_path.as_uri() if Path(filename).name == filename and photo_path.is_file() else None
+    else:
+        preview_data["photo_url"] = None
     resume_html = render_template(template.html_path, **preview_data)
     branding = "" if has_premium_access else (
         '<div class="pdf-branding">Создано в ResuMake</div>'
@@ -565,6 +686,9 @@ def edit(resume_id):
 @login_required
 def delete(resume_id):
     resume = get_owned_resume_or_404(resume_id)
+    for section in resume.sections:
+        if section.section_type == "personal":
+            delete_resume_photo((section.content or {}).get("photo"))
     db.session.delete(resume)
     db.session.commit()
     flash("Резюме удалено.", "info")
