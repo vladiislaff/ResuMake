@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Мои резюме — ResuMake{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 rm-page-heading">
   <div>
-    <p class="text-secondary mb-1">Личный кабинет</p>
+    <p class="eyebrow">Твоя работа</p>
     <h1 class="h2 mb-0">Мои резюме</h1>
   </div>
   <a class="btn btn-primary" href="{{ url_for('resumes.create') }}">Создать резюме</a>
@@ -38,8 +38,8 @@
     {% endfor %}
   </div>
 {% else %}
-  <div class="text-center border rounded-3 p-5">
-    <h2 class="h4">Пока нет резюме</h2>
+  <div class="rm-empty-state">
+    <div class="rm-empty-icon">▤</div><h2 class="h4">Пока нет резюме</h2>
     <p class="text-secondary">Создай первое резюме — его можно будет заполнить и оформить позже.</p>
     <a class="btn btn-primary" href="{{ url_for('resumes.create') }}">Создать резюме</a>
   </div>
