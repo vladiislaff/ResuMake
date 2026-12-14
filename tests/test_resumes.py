@@ -432,3 +432,117 @@ def test_user_cannot_export_another_users_resume(client, app):
     response = client.get(f"/resumes/{resume_id}/export/pdf")
 
     assert response.status_code == 404
+
+
+
+def test_user_can_publish_resume_and_public_page_shows_visible_sections(client, app):
+    client.post("/register", data={
+        "email": "publish@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Публичное резюме"})
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+        from app.models import Section
+        db.session.add_all([
+            Section(resume_id=resume_id, section_type="personal", position=0,
+                    content={"full_name": "Иван Иванов", "email": "ivan@example.com"},
+                    is_public=True),
+            Section(resume_id=resume_id, section_type="about", position=1,
+                    content={"text": "Открытое описание"}, is_public=False),
+        ])
+        db.session.commit()
+
+    assert client.post(f"/resumes/{resume_id}/publish").status_code == 302
+    with app.app_context():
+        resume = db.session.get(Resume, resume_id)
+        slug = resume.slug
+        assert resume.status == "published"
+        assert slug == f"resume-{resume_id}"
+
+    response = client.get(f"/r/{slug}")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "Иван Иванов" in body
+    assert "ivan@example.com" in body
+    assert "Открытое описание" not in body
+
+
+def test_unpublishing_makes_public_resume_unavailable(client, app):
+    client.post("/register", data={
+        "email": "unpublish@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Скрываемое резюме"})
+    with app.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    client.post(f"/resumes/{resume_id}/publish")
+    with app.app_context():
+        slug = db.session.get(Resume, resume_id).slug
+
+    assert client.post(f"/resumes/{resume_id}/unpublish").status_code == 302
+    assert client.get(f"/r/{slug}").status_code == 404
+
+
+def test_free_user_cannot_choose_custom_public_slug(client, app):
+    client.post("/register", data={
+        "email": "slug-free@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Free resume"})
+    with app.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    client.post(f"/resumes/{resume_id}/publish", data={"slug": "my-custom-resume"})
+    with app.app_context():
+        resume = db.session.get(Resume, resume_id)
+        assert resume.slug == f"resume-{resume_id}"
+        assert resume.status == "published"
+
+
+def test_premium_user_can_set_custom_public_slug(client, app):
+    client.post("/register", data={
+        "email": "slug-premium@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Premium resume"})
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+        db.session.add(Subscription(
+            user_id=resume.user_id, plan="premium", starts_at=utcnow(),
+            ends_at=utcnow() + timedelta(days=30), status="active",
+        ))
+        db.session.commit()
+
+    assert client.post(
+        f"/resumes/{resume_id}/publish", data={"slug": "ivan-ivanov"}
+    ).status_code == 302
+    with app.app_context():
+        resume = db.session.get(Resume, resume_id)
+        assert resume.slug == "ivan-ivanov"
+        assert resume.status == "published"
+
+
+def test_user_cannot_publish_another_users_resume(client, app):
+    client.post("/register", data={
+        "email": "publish-owner@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/logout")
+    with app.app_context():
+        other = create_user("publish-other@example.com")
+        resume = Resume(user_id=other.id, title="Чужое резюме")
+        db.session.add(resume)
+        db.session.commit()
+        resume_id = resume.id
+
+    login(client, "publish-owner@example.com")
+    assert client.post(f"/resumes/{resume_id}/publish").status_code == 404
