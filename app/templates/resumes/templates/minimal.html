@@ -1,4 +1,4 @@
-<article class="resume-sheet resume-minimal"><header class="resume-header"><div><h1>{{ personal.full_name or "Ваше имя" }}</h1>{% if personal.desired_position %}<p class="resume-role">{{ personal.desired_position }}</p>{% endif %}</div>
-{% if photo_url %}<img class="resume-photo" src="{{ photo_url }}" alt="Фото {{ personal.full_name or 'кандидата' }}">{% endif %}</header>
+<article class="resume-sheet resume-minimal"><header class="resume-header"><div><h1>{{ personal.full_name or _('Ваше имя') }}</h1>{% if personal.desired_position %}<p class="resume-role">{{ personal.desired_position }}</p>{% endif %}</div>
+{% if photo_url %}<img class="resume-photo" src="{{ photo_url }}" alt="{{ _('Фото') }} {{ personal.full_name or 'candidate' }}">{% endif %}</header>
 <div class="resume-contact">{% if personal.city %}<span>{{ personal.city }}</span>{% endif %}{% if personal.phone %}<span>{{ personal.phone }}</span>{% endif %}{% if personal.email %}<span>{{ personal.email }}</span>{% endif %}{% if personal.messengers %}<span>{{ personal.messengers }}</span>{% endif %}</div>
 <div class="resume-content">{% include "resumes/templates/_sections.html" %}</div></article>
