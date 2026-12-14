@@ -253,3 +253,27 @@ def test_user_can_open_resume_editor_and_save_personal_section(client, app):
     )
     assert save_response.status_code == 201
     assert save_response.json["content"]["full_name"] == "Иван Иванов"
+
+def test_section_save_preserves_experience_entry_order(client, app):
+    client.post("/register", data={
+        "email": "entry-order@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Опыт работы"})
+
+    with app.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    entries = [
+        {"company": "Первая компания", "position": "Junior", "period": "2022–2023"},
+        {"company": "Вторая компания", "position": "Middle", "period": "2023–2025"},
+    ]
+    response = client.put(
+        f"/resumes/{resume_id}/sections/experience",
+        json={"content": {"entries": entries}},
+    )
+
+    assert response.status_code == 201
+    assert response.json["content"]["entries"] == entries
+
