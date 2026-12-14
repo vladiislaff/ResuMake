@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Портфолио — {{ portfolio.user.full_name or portfolio.user.email }}{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width: 900px;">
+  <header class="border-bottom pb-4 mb-4">
+    <p class="text-secondary mb-1">Портфолио</p>
+    <h1 class="display-5 fw-semibold">{{ portfolio.user.full_name or portfolio.user.email }}</h1>
+    {% if portfolio.bio %}<p class="lead text-secondary mb-3" style="white-space: pre-line;">{{ portfolio.bio }}</p>{% endif %}
+    <div class="d-flex flex-wrap gap-3">
+      {% for key, label in [("github", "GitHub"), ("linkedin", "LinkedIn"), ("website", "Личный сайт")] %}
+        {% if social_links[key] %}<a href="{{ social_links[key] }}" target="_blank" rel="noopener">{{ label }}</a>{% endif %}
+      {% endfor %}
+    </div>
+  </header>
+
+  <section>
+    <h2 class="h3 mb-3">Проекты</h2>
+    {% if portfolio.items %}
+      <div class="row g-3">
+        {% for item in portfolio.items %}
+          <div class="col-md-6">
+            <article class="card h-100">
+              <div class="card-body">
+                <h3 class="h5">{{ item.title }}</h3>
+                {% if item.description %}<p class="text-secondary" style="white-space: pre-line;">{{ item.description }}</p>{% endif %}
+                {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">Открыть проект ↗</a>{% endif %}
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-secondary">Проекты пока не добавлены.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
