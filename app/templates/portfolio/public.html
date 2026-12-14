@@ -2,13 +2,13 @@
 {% block title %}Портфолио — {{ portfolio.user.full_name or portfolio.user.email }}{% endblock %}
 {% block content %}
 <div class="mx-auto" style="max-width: 900px;">
-  <header class="border-bottom pb-4 mb-4">
+  <header class="rm-public-header mb-4">
     {% if avatar_url %}
       <img src="{{ avatar_url }}" alt="Аватар {{ portfolio.user.full_name or portfolio.user.email }}" class="rounded-circle border mb-3" style="width: 128px; height: 128px; object-fit: cover;">
     {% endif %}
-    <p class="text-secondary mb-1">Портфолио</p>
-    <h1 class="display-5 fw-semibold">{{ portfolio.user.full_name or portfolio.user.email }}</h1>
-    {% if portfolio.bio %}<p class="lead text-secondary mb-3" style="white-space: pre-line;">{{ portfolio.bio }}</p>{% endif %}
+    <p class="small text-uppercase fw-bold mb-2" style="color:#c8bbff;letter-spacing:.1em">Портфолио</p>
+    <h1 class="display-5 fw-bold">{{ portfolio.user.full_name or portfolio.user.email }}</h1>
+    {% if portfolio.bio %}<p class="lead mb-3" style="color:#e0e1ec;white-space: pre-line;">{{ portfolio.bio }}</p>{% endif %}
     <div class="d-flex flex-wrap gap-3">
       {% for key, label in [("github", "GitHub"), ("linkedin", "LinkedIn"), ("website", "Личный сайт")] %}
         {% if social_links[key] %}<a href="{{ social_links[key] }}" target="_blank" rel="noopener">{{ label }}</a>{% endif %}
