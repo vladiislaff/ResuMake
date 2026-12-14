@@ -143,7 +143,8 @@
   const sectionTypes = ["personal", "about", "experience", "education", "skills", "languages", "links"];
   const status = document.getElementById("save-status");
   const navigation = document.getElementById("section-navigation");
-  let activeType = "personal";
+  const requestedSection = new URLSearchParams(window.location.search).get("section");
+  let activeType = sectionTypes.includes(requestedSection) ? requestedSection : "personal";
   let isSaving = false;
 
   const entryConfig = {
