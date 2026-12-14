@@ -60,6 +60,15 @@ def save_image(file_storage):
     expected_mimetype = ALLOWED_IMAGE_TYPES.get(extension)
     if expected_mimetype is None or file_storage.mimetype != expected_mimetype:
         return None, "Допустимы изображения PNG, JPG и WEBP."
+    signature = file_storage.stream.read(12)
+    file_storage.stream.seek(0)
+    valid_signature = (
+        (extension == "png" and signature.startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
+        or (extension in ("jpg", "jpeg") and signature.startswith(b"\\xff\\xd8\\xff"))
+        or (extension == "webp" and signature.startswith(b"RIFF") and signature[8:12] == b"WEBP")
+    )
+    if not valid_signature:
+        return None, "Файл не похож на изображение указанного формата."
     filename = f"{uuid4().hex}.{extension}"
     file_storage.save(upload_directory() / filename)
     return filename, None
