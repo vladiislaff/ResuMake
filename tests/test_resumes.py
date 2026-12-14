@@ -754,6 +754,74 @@ def test_user_can_upload_and_remove_resume_photo(client, app):
         assert section.content["photo"] == ""
 
 
+def test_deleting_resume_removes_its_photo_file(client, app, tmp_path):
+    from app.models import Section
+    from app.storage import storage_directory
+
+    client.post("/register", data={
+        "email": "resume-delete-photo@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Резюме с фото"})
+    app.config["UPLOAD_FOLDER"] = str(tmp_path)
+
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+        photo_dir = storage_directory("resume")
+        photo_dir.mkdir(parents=True, exist_ok=True)
+        photo_path = photo_dir / "delete-me.png"
+        photo_path.write_bytes(b"test image")
+        db.session.add(Section(
+            resume_id=resume_id,
+            section_type="personal",
+            position=0,
+            content={"photo": "upload:delete-me.png"},
+        ))
+        db.session.commit()
+
+    response = client.post(f"/resumes/{resume_id}/delete")
+    assert response.status_code == 302
+    assert not photo_path.exists()
+
+
+def test_deleting_resume_preserves_photo_referenced_by_another_resume(client, app, tmp_path):
+    from app.models import Section
+    from app.storage import storage_directory
+
+    client.post("/register", data={
+        "email": "resume-shared-photo@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Первое резюме"})
+    app.config["UPLOAD_FOLDER"] = str(tmp_path)
+
+    with app.app_context():
+        user_id = db.session.query(Resume).one().user_id
+        first = db.session.query(Resume).one()
+        second = Resume(user_id=user_id, title="Второе резюме")
+        db.session.add(second)
+        db.session.flush()
+        db.session.add_all([
+            Section(resume_id=first.id, section_type="personal", position=0,
+                    content={"photo": "upload:shared.png"}),
+            Section(resume_id=second.id, section_type="personal", position=0,
+                    content={"photo": "upload:shared.png"}),
+        ])
+        photo_dir = storage_directory("resume")
+        photo_dir.mkdir(parents=True, exist_ok=True)
+        photo_path = photo_dir / "shared.png"
+        photo_path.write_bytes(b"shared image")
+        first_id = first.id
+        db.session.commit()
+
+    response = client.post(f"/resumes/{first_id}/delete")
+    assert response.status_code == 302
+    assert photo_path.exists()
+
+
 def test_resume_photo_upload_rejects_non_image_file(client):
     from io import BytesIO
 
