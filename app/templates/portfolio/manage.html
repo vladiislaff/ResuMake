@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Моё портфолио — ResuMake{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a class="text-decoration-none" href="{{ url_for('main.dashboard') }}">← В личный кабинет</a>
+  <p class="text-secondary mt-3 mb-1">Портфолио</p>
+  <h1 class="h2">Моё портфолио</h1>
+  <p class="text-secondary mb-0">Заполни информацию о себе и добавь проекты, которыми хочешь поделиться.</p>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">Основная информация</h2>
+    <form method="post" action="{{ url_for('portfolio.save_profile') }}">
+      <div class="mb-3">
+        <label class="form-label" for="portfolio-name">Имя и фамилия</label>
+        <input class="form-control" id="portfolio-name" name="full_name" maxlength="160" value="{{ current_user.full_name or '' }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="portfolio-bio">О себе</label>
+        <textarea class="form-control" id="portfolio-bio" name="bio" rows="4" maxlength="3000">{{ portfolio.bio or '' }}</textarea>
+        <div class="form-text">До 3000 символов.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="portfolio-slug">Адрес портфолио</label>
+        <div class="input-group">
+          <span class="input-group-text">/p/</span>
+          <input class="form-control" id="portfolio-slug" name="slug" required minlength="3" maxlength="80" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" value="{{ portfolio.slug or '' }}" placeholder="ivan-ivanov">
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="portfolio-github">GitHub</label>
+          <input class="form-control" id="portfolio-github" name="github" type="url" value="{{ (portfolio.social_links or {}).get('github') or '' }}" placeholder="https://github.com/...">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="portfolio-linkedin">LinkedIn</label>
+          <input class="form-control" id="portfolio-linkedin" name="linkedin" type="url" value="{{ (portfolio.social_links or {}).get('linkedin') or '' }}" placeholder="https://linkedin.com/in/...">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="portfolio-website">Личный сайт</label>
+          <input class="form-control" id="portfolio-website" name="website" type="url" value="{{ (portfolio.social_links or {}).get('website') or '' }}" placeholder="https://example.com">
+        </div>
+      </div>
+      <button class="btn btn-primary mt-3" type="submit">Сохранить профиль</button>
+    </form>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 mb-0">Проекты</h2>
+      <span class="text-secondary small">{{ portfolio.items|length }} шт.</span>
+    </div>
+    {% if portfolio.items %}
+      <div class="list-group mb-4">
+        {% for item in portfolio.items %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <h3 class="h6 mb-1">{{ item.title }}</h3>
+                {% if item.description %}<p class="text-secondary mb-1">{{ item.description }}</p>{% endif %}
+                {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a>{% endif %}
+              </div>
+              <form method="post" action="{{ url_for('portfolio.delete_project', item_id=item.id) }}" onsubmit="return confirm('Удалить проект?');">
+                <button class="btn btn-outline-danger btn-sm" type="submit">Удалить</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-secondary">Пока проектов нет. Добавь первый ниже.</p>
+    {% endif %}
+    <h3 class="h6">Добавить проект</h3>
+    <form method="post" action="{{ url_for('portfolio.add_project') }}">
+      <div class="mb-3">
+        <label class="form-label" for="project-title">Название</label>
+        <input class="form-control" id="project-title" name="title" maxlength="160" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="project-description">Описание</label>
+        <textarea class="form-control" id="project-description" name="description" rows="3" maxlength="3000"></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="project-url">Ссылка на проект</label>
+        <input class="form-control" id="project-url" name="url" type="url" placeholder="https://...">
+      </div>
+      <button class="btn btn-outline-primary" type="submit">Добавить проект</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h2 class="h5">Публикация</h2>
+    {% if portfolio.is_published %}
+      <p>Портфолио опубликовано: <a href="{{ url_for('portfolio.public_portfolio', slug=portfolio.slug, _external=True) }}" target="_blank" rel="noopener">{{ url_for('portfolio.public_portfolio', slug=portfolio.slug, _external=True) }}</a></p>
+      <form method="post" action="{{ url_for('portfolio.unpublish') }}">
+        <button class="btn btn-outline-danger" type="submit">Снять с публикации</button>
+      </form>
+    {% else %}
+      <p class="text-secondary">После публикации портфолио станет доступно всем по адресу /p/{{ portfolio.slug or 'username' }}.</p>
+      <form method="post" action="{{ url_for('portfolio.publish') }}">
+        <button class="btn btn-success" type="submit" {% if not portfolio.slug %}disabled{% endif %}>Опубликовать портфолио</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
