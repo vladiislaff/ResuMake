@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}Редактор — {{ resume.title }} — ResuMake{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a class="text-decoration-none" href="{{ url_for('resumes.show', resume_id=resume.id) }}">← К резюме</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <p class="text-secondary mb-1">Конструктор резюме</p>
+    <h1 class="h2 mb-1">{{ resume.title }}</h1>
+    <p class="text-secondary mb-0">Изменения сохраняются при переходе между блоками.</p>
+  </div>
+  <span id="save-status" class="small text-secondary" role="status" aria-live="polite">Все изменения загружены</span>
+</div>
+
+<div class="row g-4">
+  <aside class="col-lg-3">
+    <div class="list-group" id="section-navigation">
+      <button type="button" class="list-group-item list-group-item-action active" data-section-target="personal">1. Личные данные</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="about">2. О себе</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="experience">3. Опыт работы</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="education">4. Образование</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="skills">5. Навыки</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="languages">6. Языки</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="links">7. Ссылки</button>
+    </div>
+  </aside>
+
+  <section class="col-lg-9">
+    <div class="card">
+      <div class="card-body p-4">
+        <form data-section-form="personal">
+          <h2 class="h4 mb-3">Личные данные</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="personal-full-name">ФИО</label>
+              <input class="form-control" id="personal-full-name" data-field="full_name" autocomplete="name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-position">Желаемая должность</label>
+              <input class="form-control" id="personal-position" data-field="desired_position">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-city">Город</label>
+              <input class="form-control" id="personal-city" data-field="city" autocomplete="address-level2">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-phone">Телефон</label>
+              <input class="form-control" id="personal-phone" data-field="phone" autocomplete="tel">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-email">Email</label>
+              <input class="form-control" id="personal-email" type="email" data-field="email" autocomplete="email">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-photo">Фото (путь или ссылка)</label>
+              <input class="form-control" id="personal-photo" data-field="photo">
+              <div class="form-text">Загрузка файла будет подключена отдельным этапом.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="personal-messengers">Мессенджеры</label>
+              <textarea class="form-control" id="personal-messengers" rows="2" data-field="messengers" placeholder="Например: Telegram — @username"></textarea>
+            </div>
+          </div>
+        </form>
+
+        <form data-section-form="about" hidden>
+          <h2 class="h4 mb-3">О себе</h2>
+          <label class="form-label" for="about-text">Кратко расскажи о себе</label>
+          <textarea class="form-control" id="about-text" rows="8" data-field="text" placeholder="Опыт, специализация, сильные стороны и профессиональные цели..."></textarea>
+        </form>
+
+        <form data-section-form="experience" hidden>
+          <h2 class="h4 mb-3">Опыт работы</h2>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-secondary small mb-0">Добавь места работы и основные достижения.</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-add-entry="experience">Добавить место работы</button>
+          </div>
+          <div data-entry-container="experience"></div>
+        </form>
+
+        <form data-section-form="education" hidden>
+          <h2 class="h4 mb-3">Образование</h2>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-secondary small mb-0">Можно добавить несколько записей об образовании.</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-add-entry="education">Добавить образование</button>
+          </div>
+          <div data-entry-container="education"></div>
+        </form>
+
+        <form data-section-form="skills" hidden>
+          <h2 class="h4 mb-3">Навыки</h2>
+          <label class="form-label" for="skills-items">Перечисли навыки через запятую</label>
+          <textarea class="form-control" id="skills-items" rows="5" data-field="items" placeholder="Python, Flask, SQLAlchemy, Git"></textarea>
+          <div class="form-text">При сохранении навыки будут записаны как отдельные элементы.</div>
+        </form>
+
+        <form data-section-form="languages" hidden>
+          <h2 class="h4 mb-3">Языки</h2>
+          <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-add-entry="languages">Добавить язык</button>
+          </div>
+          <div data-entry-container="languages"></div>
+        </form>
+
+        <form data-section-form="links" hidden>
+          <h2 class="h4 mb-3">Ссылки</h2>
+          <div class="mb-3">
+            <label class="form-label" for="links-github">GitHub</label>
+            <input class="form-control" id="links-github" type="url" data-field="github" placeholder="https://github.com/username">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="links-linkedin">LinkedIn</label>
+            <input class="form-control" id="links-linkedin" type="url" data-field="linkedin" placeholder="https://www.linkedin.com/in/username">
+          </div>
+          <div>
+            <label class="form-label" for="links-website">Личный сайт</label>
+            <input class="form-control" id="links-website" type="url" data-field="website" placeholder="https://example.com">
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2 mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-outline-secondary" id="previous-section">← Назад</button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary" id="save-section">Сохранить блок</button>
+            <button type="button" class="btn btn-primary" id="next-section">Следующий блок →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const resumeId = {{ resume.id|tojson }};
+  const sectionData = {{ section_data|tojson }};
+  const sectionTypes = ["personal", "about", "experience", "education", "skills", "languages", "links"];
+  const status = document.getElementById("save-status");
+  const navigation = document.getElementById("section-navigation");
+  let activeType = "personal";
+  let isSaving = false;
+
+  const entryConfig = {
+    experience: [
+      ["company", "Компания", "text"],
+      ["position", "Должность", "text"],
+      ["period", "Период", "text"],
+      ["description", "Обязанности и достижения", "textarea"]
+    ],
+    education: [
+      ["institution", "Учебное заведение", "text"],
+      ["specialty", "Специальность", "text"],
+      ["period", "Период", "text"],
+      ["description", "Дополнительная информация", "textarea"]
+    ],
+    languages: [
+      ["language", "Язык", "text"],
+      ["level", "Уровень владения", "text"]
+    ]
+  };
+
+  function addEntry(type, values = {}) {
+    const container = document.querySelector('[data-entry-container="' + type + '"]');
+    const row = document.createElement("div");
+    row.className = "border rounded-3 p-3 mb-3";
+    row.dataset.entryRow = type;
+
+    const header = document.createElement("div");
+    header.className = "d-flex justify-content-between align-items-center mb-3";
+    const title = document.createElement("strong");
+    title.textContent = type === "experience" ? "Место работы" : (type === "education" ? "Образование" : "Язык");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-sm btn-outline-danger";
+    remove.textContent = "Удалить";
+    remove.addEventListener("click", () => row.remove());
+    header.append(title, remove);
+    row.append(header);
+
+    const fields = document.createElement("div");
+    fields.className = "row g-3";
+    for (const [key, labelText, kind] of entryConfig[type]) {
+      const col = document.createElement("div");
+      col.className = kind === "textarea" ? "col-12" : "col-md-6";
+      const label = document.createElement("label");
+      label.className = "form-label";
+      label.textContent = labelText;
+      const input = document.createElement(kind === "textarea" ? "textarea" : "input");
+      input.className = "form-control";
+      if (kind === "textarea") input.rows = 3;
+      input.dataset.entryField = key;
+      input.value = values[key] || "";
+      label.append(input);
+      col.append(label);
+      fields.append(col);
+    }
+    row.append(fields);
+    container.append(row);
+  }
+
+  function hydrate() {
+    for (const type of sectionTypes) {
+      const data = sectionData[type] || {};
+      const form = document.querySelector('[data-section-form="' + type + '"]');
+      if (!form) continue;
+
+      for (const field of form.querySelectorAll("[data-field]")) {
+        const key = field.dataset.field;
+        if (type === "skills" && key === "items") {
+          field.value = Array.isArray(data.items) ? data.items.join(", ") : "";
+        } else {
+          field.value = data[key] || "";
+        }
+      }
+
+      if (entryConfig[type]) {
+        const savedEntries = Array.isArray(data.entries) ? data.entries : [];
+        if (savedEntries.length) savedEntries.forEach(entry => addEntry(type, entry));
+        else addEntry(type);
+      }
+    }
+  }
+
+  function collect(type) {
+    const form = document.querySelector('[data-section-form="' + type + '"]');
+    const content = {};
+    for (const field of form.querySelectorAll("[data-field]")) {
+      const key = field.dataset.field;
+      if (type === "skills" && key === "items") {
+        content.items = field.value.split(",").map(value => value.trim()).filter(Boolean);
+      } else {
+        content[key] = field.value.trim();
+      }
+    }
+
+    if (entryConfig[type]) {
+      content.entries = Array.from(form.querySelectorAll("[data-entry-row]")).map(row => {
+        const entry = {};
+        for (const field of row.querySelectorAll("[data-entry-field]")) {
+          entry[field.dataset.entryField] = field.value.trim();
+        }
+        return entry;
+      }).filter(entry => Object.values(entry).some(Boolean));
+    }
+    return content;
+  }
+
+  async function saveSection(type) {
+    if (isSaving) return false;
+    isSaving = true;
+    status.textContent = "Сохраняю...";
+    status.className = "small text-secondary";
+    try {
+      const response = await fetch("/resumes/" + resumeId + "/sections/" + type, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({content: collect(type)})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Не удалось сохранить раздел.");
+      sectionData[type] = result.content;
+      status.textContent = "Сохранено в " + new Date().toLocaleTimeString();
+      status.className = "small text-success";
+      return true;
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = "small text-danger";
+      return false;
+    } finally {
+      isSaving = false;
+    }
+  }
+
+  function activate(type) {
+    activeType = type;
+    document.querySelectorAll("[data-section-form]").forEach(form => {
+      form.hidden = form.dataset.sectionForm !== type;
+    });
+    navigation.querySelectorAll("[data-section-target]").forEach(button => {
+      button.classList.toggle("active", button.dataset.sectionTarget === type);
+    });
+    const index = sectionTypes.indexOf(type);
+    document.getElementById("previous-section").disabled = index === 0;
+    document.getElementById("next-section").textContent =
+      index === sectionTypes.length - 1 ? "Готово" : "Следующий блок →";
+  }
+
+  navigation.addEventListener("click", async event => {
+    const button = event.target.closest("[data-section-target]");
+    if (!button || button.dataset.sectionTarget === activeType) return;
+    if (await saveSection(activeType)) activate(button.dataset.sectionTarget);
+  });
+
+  document.querySelectorAll("[data-add-entry]").forEach(button => {
+    button.addEventListener("click", () => addEntry(button.dataset.addEntry));
+  });
+
+  document.getElementById("save-section").addEventListener("click", () => saveSection(activeType));
+  document.getElementById("previous-section").addEventListener("click", async () => {
+    const index = sectionTypes.indexOf(activeType);
+    if (index > 0 && await saveSection(activeType)) activate(sectionTypes[index - 1]);
+  });
+  document.getElementById("next-section").addEventListener("click", async () => {
+    if (!await saveSection(activeType)) return;
+    const index = sectionTypes.indexOf(activeType);
+    if (index < sectionTypes.length - 1) activate(sectionTypes[index + 1]);
+    else window.location.href = "/resumes/" + resumeId;
+  });
+
+  hydrate();
+  activate(activeType);
+})();
+</script>
+{% endblock %}
