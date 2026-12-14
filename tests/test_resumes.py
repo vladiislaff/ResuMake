@@ -702,3 +702,121 @@ def test_one_user_pdf_export_has_no_branding(client, app, monkeypatch):
 
     assert response.status_code == 200
     assert "Создано в ResuMake" not in captured["html"]
+
+
+def test_user_can_upload_and_remove_resume_photo(client, app):
+    from io import BytesIO
+    from app.models import Section
+
+    client.post("/register", data={
+        "email": "resume-photo@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Резюме с фотографией"})
+    with app.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    response = client.post(
+        f"/resumes/{resume_id}/photo",
+        data={
+            "photo": (
+                BytesIO(b"\x89PNG\r\n\x1a\n" + b"test-image-data"),
+                "portrait.png",
+                "image/png",
+            )
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert response.json["photo"].startswith("upload:")
+    image_response = client.get(response.json["url"])
+    assert image_response.status_code == 200
+    assert image_response.data == b"\x89PNG\r\n\x1a\n" + b"test-image-data"
+
+    preview = client.get(f"/resumes/{resume_id}/preview")
+    assert preview.status_code == 200
+    assert response.json["url"] in preview.get_data(as_text=True)
+
+    with app.app_context():
+        section = db.session.query(Section).filter_by(
+            resume_id=resume_id, section_type="personal"
+        ).one()
+        assert section.content["photo"] == response.json["photo"]
+
+    removed = client.post(f"/resumes/{resume_id}/photo", data={"remove": "1"})
+    assert removed.status_code == 200
+    assert removed.json == {"photo": "", "url": ""}
+    with app.app_context():
+        section = db.session.query(Section).filter_by(
+            resume_id=resume_id, section_type="personal"
+        ).one()
+        assert section.content["photo"] == ""
+
+
+def test_resume_photo_upload_rejects_non_image_file(client):
+    from io import BytesIO
+
+    client.post("/register", data={
+        "email": "resume-photo-invalid@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Проверка фото"})
+    with client.application.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    response = client.post(
+        f"/resumes/{resume_id}/photo",
+        data={"photo": (BytesIO(b"not-an-image"), "photo.txt", "text/plain")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 400
+    assert "PNG, JPG и WEBP" in response.json["error"]
+
+
+def test_user_cannot_upload_photo_to_another_users_resume(client, app):
+    from io import BytesIO
+
+    client.post("/register", data={
+        "email": "resume-photo-owner@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/logout")
+    with app.app_context():
+        other = create_user("resume-photo-other@example.com")
+        resume = Resume(user_id=other.id, title="Чужое резюме")
+        db.session.add(resume)
+        db.session.commit()
+        resume_id = resume.id
+
+    login(client, "resume-photo-owner@example.com")
+    response = client.post(
+        f"/resumes/{resume_id}/photo",
+        data={"photo": (BytesIO(b"\x89PNG\r\n\x1a\n" + b"test"), "photo.png", "image/png")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 404
+
+
+def test_resume_editor_has_no_preview_action_and_preview_returns_to_resume_list(client):
+    client.post("/register", data={
+        "email": "resume-navigation@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Проверка навигации"})
+    with client.application.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    editor = client.get(f"/resumes/{resume_id}/editor")
+    assert editor.status_code == 200
+    editor_html = editor.get_data(as_text=True)
+    assert 'id="preview-resume"' not in editor_html
+    assert 'id="personal-photo-file"' in editor_html
+    assert "input.rows = 6" in editor_html
+
+    preview = client.get(f"/resumes/{resume_id}/preview")
+    assert preview.status_code == 200
+    assert 'href="/resumes/"' in preview.get_data(as_text=True)
