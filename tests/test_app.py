@@ -35,3 +35,24 @@ def test_subscription_plan_accepts_one(app):
         db.session.add(subscription)
         db.session.commit()
         assert subscription.plan == "one"
+
+
+def test_language_switch_translates_homepage_and_persists(client):
+    response = client.post(
+        "/language/en",
+        headers={"Referer": "http://localhost/"},
+    )
+    assert response.status_code == 302
+
+    english = client.get("/")
+    english_body = english.get_data(as_text=True)
+    assert "Your next step starts here" in english_body
+    assert "Everything you need in one place" in english_body
+    assert "Твой следующий шаг начинается здесь" not in english_body
+
+    # The selected locale is kept in the session on the next request.
+    assert "Create a resume that" in english_body
+
+    client.post("/language/ru", headers={"Referer": "http://localhost/"})
+    russian = client.get("/").get_data(as_text=True)
+    assert "Твой следующий шаг начинается здесь" in russian
