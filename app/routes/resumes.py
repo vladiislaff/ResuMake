@@ -8,7 +8,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 
 from ..extensions import db
-from ..models import Resume, Section, Subscription, Template, utcnow
+from ..models import Export, Resume, Section, Subscription, Template, utcnow
 
 resumes_bp = Blueprint("resumes", __name__, url_prefix="/resumes")
 
@@ -306,7 +306,7 @@ def export_pdf(resume_id):
     db.session.commit()
 
     full_name = preview_data["personal"].get("full_name") or resume.title
-    safe_name = re.sub(r"[^\\w.-]+", "_", str(full_name), flags=re.UNICODE).strip("._")
+    safe_name = re.sub(r"[^\w.-]+", "_", str(full_name), flags=re.UNICODE).strip("._")
     if not safe_name:
         safe_name = f"resume_{resume.id}"
     return send_file(
