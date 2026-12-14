@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — Администрирование{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a class="text-decoration-none" href="{{ url_for('admin.index') }}">← В панель</a>
+  <h1 class="h2 mt-3">Пользователи</h1>
+  <p class="text-secondary">Просмотр аккаунтов и переход к их резюме и портфолио.</p>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead><tr><th>Email</th><th>Имя</th><th>Роль</th><th>Резюме</th><th>Портфолио</th><th></th></tr></thead>
+  <tbody>
+  {% for user in users %}
+    <tr>
+      <td>{{ user.email }}</td><td>{{ user.full_name or "—" }}</td><td>{{ user.role }}</td>
+      <td>{{ user.resumes|length }}</td>
+      <td>{% if user.portfolio %}{% if user.portfolio.is_published %}Опубликовано{% else %}Черновик{% endif %}{% else %}—{% endif %}</td>
+      <td><a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.user_detail', user_id=user.id) }}">Открыть</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-secondary">Пользователей пока нет.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
