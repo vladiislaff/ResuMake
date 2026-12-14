@@ -9,6 +9,7 @@ resumes_bp = Blueprint("resumes", __name__, url_prefix="/resumes")
 
 # Section types listed in the logical data model in section 6.1 of the project specification.
 SECTION_TYPES = (
+    "personal",
     "about",
     "experience",
     "education",
@@ -60,6 +61,18 @@ def create():
         return redirect(url_for("resumes.show", resume_id=resume.id))
 
     return render_template("resumes/form.html", resume=None, title="")
+
+
+@resumes_bp.get("/<int:resume_id>/editor")
+@login_required
+def editor(resume_id):
+    resume = get_owned_resume_or_404(resume_id)
+    section_data = {section.section_type: section.content for section in resume.sections}
+    return render_template(
+        "resumes/editor.html",
+        resume=resume,
+        section_data=section_data,
+    )
 
 
 @resumes_bp.get("/<int:resume_id>")
