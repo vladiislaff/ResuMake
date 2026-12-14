@@ -11,7 +11,7 @@ from sqlalchemy import select
 from werkzeug.utils import secure_filename
 
 from ..extensions import db
-from ..i18n import translate as _
+from ..i18n import get_locale, translate as _
 from ..models import Export, Resume, Section, Subscription, Template, utcnow
 from .main import get_current_plan
 
@@ -457,10 +457,10 @@ def export_pdf(resume_id):
         preview_data["photo_url"] = None
     resume_html = render_template(template.html_path, **preview_data)
     branding = "" if has_premium_access else (
-        '<div class="pdf-branding">Создано в ResuMake</div>'
+        f'<div class="pdf-branding">{_("Создано в ResuMake")}</div>'
     )
     document = f"""<!doctype html>
-<html lang="ru">
+<html lang="{get_locale()}">
 <head><meta charset="utf-8"></head>
 <body>{resume_html}{branding}</body>
 </html>"""
@@ -623,18 +623,18 @@ def save_section(resume_id, section_type):
     """Create or replace the JSON content of one resume section."""
     resume = get_owned_resume_or_404(resume_id)
     if section_type not in SECTION_TYPES:
-        return jsonify(error="Неизвестный тип секции."), 400
+        return jsonify(error=_("Неизвестный тип секции.")), 400
 
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or not isinstance(payload.get("content"), dict):
-        return jsonify(error="Поле content должно содержать JSON-объект."), 400
+        return jsonify(error=_("Поле content должно содержать JSON-объект.")), 400
     content = payload["content"]
     if section_type == "about":
         about_text = content.get("text", "")
         if not isinstance(about_text, str):
-            return jsonify(error="Поле «О себе» должно быть текстом."), 400
+            return jsonify(error=_("Поле «О себе» должно быть текстом.")), 400
         if len(about_text) > 1000:
-            return jsonify(error="Раздел «О себе» не должен превышать 1000 символов."), 400
+            return jsonify(error=_("Раздел «О себе» не должен превышать 1000 символов.")), 400
 
     section = db.session.scalar(
         select(Section).where(
@@ -671,10 +671,10 @@ def edit(resume_id):
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if not title:
-            flash("Название резюме не может быть пустым.", "danger")
+            flash(_("Название резюме не может быть пустым."), "danger")
             return render_template("resumes/form.html", resume=resume, title=title), 400
         if len(title) > 160:
-            flash("Название не должно превышать 160 символов.", "danger")
+            flash(_("Название не должно превышать 160 символов."), "danger")
             return render_template("resumes/form.html", resume=resume, title=title), 400
         resume.title = title
         db.session.commit()
