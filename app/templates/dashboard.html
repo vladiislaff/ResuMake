@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Личный кабинет — ResuMake{% endblock %}
 {% block content %}
-<div class="mb-4">
-  <p class="text-secondary mb-1">Личный кабинет</p>
+<div class="mb-4 rm-page-heading">
+  <p class="eyebrow">Рабочее пространство</p>
   <h1 class="h2 mb-0">Привет, {{ current_user.full_name or current_user.email }}!</h1>
 </div>
 <div class="row g-3">
