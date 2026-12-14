@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from ..extensions import db
 from ..models import Export, Resume, Section, Subscription, Template, utcnow
+from .main import get_current_plan
 
 resumes_bp = Blueprint("resumes", __name__, url_prefix="/resumes")
 public_bp = Blueprint("public", __name__)
@@ -148,11 +149,11 @@ def get_resume_preview_data(resume, public_only=False):
 
 
 def has_active_premium_plan(user_id):
-    """Return whether the user has an active Premium subscription (not One)."""
+    """Return whether the user has any active paid plan with Premium features."""
     subscriptions = db.session.scalars(
         select(Subscription).where(
             Subscription.user_id == user_id,
-            Subscription.plan == "premium",
+            Subscription.plan.in_(("premium", "one")),
             Subscription.status == "active",
         )
     ).all()
@@ -216,6 +217,16 @@ def index():
 @resumes_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def create():
+    current_plan = get_current_plan(current_user.id)
+    existing_resume_id = db.session.scalar(
+        select(Resume.id)
+        .where(Resume.user_id == current_user.id)
+        .limit(1)
+    )
+    if current_plan != "premium" and existing_resume_id is not None:
+        flash("На тарифах Free и One доступно одно резюме. Для создания дополнительных резюме выбери Premium.", "warning")
+        return redirect(url_for("main.subscription"))
+
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if not title:
