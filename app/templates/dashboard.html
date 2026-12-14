@@ -21,13 +21,15 @@
   <div class="col-md-6">
     <div class="card h-100"><div class="card-body">
       <h2 class="h5">Портфолио</h2>
-      <p class="text-secondary mb-0">Управление личным портфолио появится на следующем этапе.</p>
+      <p class="text-secondary">Создавай публичную страницу с описанием, проектами и ссылками.</p>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('portfolio.manage') }}">Управлять портфолио</a>
     </div></div>
   </div>
   <div class="col-md-6">
     <div class="card h-100"><div class="card-body">
       <h2 class="h5">Подписка</h2>
-      <p class="text-secondary mb-0">Текущий тариф: <strong>Free</strong></p>
+      <p class="text-secondary">Посмотреть текущий тариф и управлять подпиской.</p>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.subscription') }}">Моя подписка</a>
     </div></div>
   </div>
   <div class="col-md-6">
