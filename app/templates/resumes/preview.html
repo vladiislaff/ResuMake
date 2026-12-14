@@ -5,7 +5,7 @@
 <div class="resume-preview-toolbar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div><p class="text-secondary mb-1">Предпросмотр резюме</p><h1 class="h4 mb-0">{{ resume.title }} · {{ template.name }}</h1></div>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('resumes.editor', resume_id=resume.id) }}">Вернуться в редактор</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('resumes.index') }}">К списку резюме</a>
     <a class="btn btn-outline-primary btn-sm" href="{{ url_for('resumes.template_gallery', resume_id=resume.id) }}">Все шаблоны</a>
     {% if resume.template_id != template.id %}
       {% if template.is_premium and not has_premium_access %}
