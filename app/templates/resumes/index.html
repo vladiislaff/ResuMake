@@ -27,6 +27,9 @@
                  href="{{ url_for('resumes.show', resume_id=resume.id) }}">{{ _('Открыть') }}</a>
               <a class="btn btn-outline-secondary btn-sm"
                  href="{{ url_for('resumes.edit', resume_id=resume.id) }}">{{ _('Переименовать') }}</a>
+              <form method="post" action="{{ url_for('resumes.copy_resume', resume_id=resume.id) }}">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">{{ _('Скопировать') }}</button>
+              </form>
               <form method="post" action="{{ url_for('resumes.delete', resume_id=resume.id) }}"
                     onsubmit="return confirm({{ _('Удалить это резюме?')|tojson }});">
                 <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Удалить') }}</button>
