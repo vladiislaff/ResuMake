@@ -51,7 +51,7 @@ ResuMake — учебный веб-сервис для создания резю
 - Python 3.12
 - Flask
 - Flask-SQLAlchemy, Flask-Migrate
-- Flask-Login, Flask-Bcrypt
+- Flask-Login, Flask-Bcrypt, Flask-WTF (CSRF-защита)
 - SQLite для локальной разработки, PostgreSQL для production
 - psycopg 3 для подключения к PostgreSQL
 - Gunicorn как production WSGI-сервер
@@ -163,9 +163,9 @@ flask --app wsgi:app db upgrade
 gunicorn --bind 0.0.0.0:$PORT wsgi:app
 ```
 
-В production включаются Secure, HttpOnly и SameSite=Lax для session cookies. Не используйте встроенный сервер Flask с `debug=True` для публичного размещения.
+В production включаются Secure, HttpOnly и SameSite=Lax для session cookies. CSRF-защита включена для POST/PUT/PATCH/DELETE-запросов; HTML-формы передают токен, а AJAX-запросы редактора — через заголовок `X-CSRFToken`. Не используйте встроенный сервер Flask с `debug=True` для публичного размещения.
 
-Это базовая конфигурация приложения, а не завершённый deployment: перед публичным запуском ещё нужно подключить CSRF-защиту, проверить хранение загруженных файлов на постоянном диске или внешнем хранилище и настроить платформу хостинга.
+Это базовая конфигурация приложения, а не завершённый deployment: перед публичным запуском ещё нужно проверить хранение загруженных файлов на постоянном диске или внешнем хранилище и настроить платформу хостинга.
 
 ## Тесты
 
