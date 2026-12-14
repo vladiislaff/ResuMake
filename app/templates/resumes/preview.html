@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Предпросмотр — {{ resume.title }} — ResuMake{% endblock %}
+{% block title %}{{ _('Предпросмотр') }} — {{ resume.title }} — ResuMake{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename=template.css_path) }}">{% endblock %}
 {% block content %}
 <div class="resume-preview-toolbar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-  <div><p class="text-secondary mb-1">Предпросмотр резюме</p><h1 class="h4 mb-0">{{ resume.title }} · {{ template.name }}</h1></div>
+  <div><p class="text-secondary mb-1">{{ _('Предпросмотр резюме') }}</p><h1 class="h4 mb-0">{{ resume.title }} · {{ template.name }}</h1></div>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('resumes.index') }}">К списку резюме</a>
-    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('resumes.template_gallery', resume_id=resume.id) }}">Все шаблоны</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('resumes.index') }}">{{ _('К списку резюме') }}</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('resumes.template_gallery', resume_id=resume.id) }}">{{ _('Все шаблоны') }}</a>
     {% if resume.template_id != template.id %}
       {% if template.is_premium and not has_premium_access %}
-        <button class="btn btn-warning btn-sm" type="button" disabled>Требуется Premium</button>
+        <button class="btn btn-warning btn-sm" type="button" disabled>{{ _('Требуется Premium') }}</button>
       {% else %}
-        <form method="post" action="{{ url_for('resumes.select_template', resume_id=resume.id, template_id=template.id) }}"><button class="btn btn-primary btn-sm" type="submit">Использовать этот шаблон</button></form>
+        <form method="post" action="{{ url_for('resumes.select_template', resume_id=resume.id, template_id=template.id) }}"><button class="btn btn-primary btn-sm" type="submit">{{ _('Использовать этот шаблон') }}</button></form>
       {% endif %}
-    {% else %}<span class="badge text-bg-success align-self-center">Текущий шаблон</span>{% endif %}
-    <a class="btn btn-primary btn-sm" href="{{ url_for('resumes.export_pdf', resume_id=resume.id) }}">Скачать PDF</a>
-    <button class="btn btn-outline-dark btn-sm" type="button" onclick="window.print()">Печать</button>
+    {% else %}<span class="badge text-bg-success align-self-center">{{ _('Текущий шаблон') }}</span>{% endif %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('resumes.export_pdf', resume_id=resume.id) }}">{{ _('Скачать PDF') }}</a>
+    <button class="btn btn-outline-dark btn-sm" type="button" onclick="window.print()">{{ _('Печать') }}</button>
   </div>
 </div>
 <div class="resume-page">{% include template.html_path %}</div>
