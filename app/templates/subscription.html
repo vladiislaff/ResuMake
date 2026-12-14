@@ -4,7 +4,7 @@
 <div class="mb-4">
   <p class="text-secondary mb-1">Аккаунт</p>
   <h1 class="h2">Моя подписка</h1>
-  <p class="text-secondary mb-0">Здесь можно посмотреть активный тариф и переключить его.</p>
+  <p class="text-secondary mb-0">Выбери тариф с подходящими возможностями.</p>
 </div>
 
 <div class="card mb-4">
@@ -13,10 +13,8 @@
       <div>
         <p class="text-secondary mb-1">Текущий тариф</p>
         <h2 class="h3 mb-1">{{ "Premium" if active_plan == "premium" else ("One" if active_plan == "one" else "Free") }}</h2>
-        {% if active_plan == "premium" and active_subscription %}
+        {% if active_plan != "free" and active_subscription %}
           <p class="text-secondary mb-0">Действует до {{ active_subscription.ends_at.strftime("%d.%m.%Y %H:%M") }}</p>
-        {% elif active_plan == "one" %}
-          <p class="text-secondary mb-0">Активен тариф One.</p>
         {% else %}
           <p class="text-secondary mb-0">Доступны базовые возможности ResuMake.</p>
         {% endif %}
@@ -29,15 +27,17 @@
 </div>
 
 <div class="row g-3">
-  <div class="col-md-6">
+  <div class="col-md-4">
     <div class="card h-100 {{ 'border-primary' if active_plan == 'free' else '' }}">
       <div class="card-body d-flex flex-column">
         <h2 class="h4">Free</h2>
-        <p class="text-secondary">Базовые возможности для создания и публикации резюме.</p>
+        <p class="display-6 mb-1">0 ₽</p>
+        <p class="text-secondary">Для знакомства с ResuMake.</p>
         <ul class="mb-4">
-          <li>Бесплатные шаблоны</li>
-          <li>Редактирование резюме</li>
-          <li>Экспорт PDF с отметкой ResuMake</li>
+          <li>Одно резюме</li>
+          <li>Три бесплатных шаблона</li>
+          <li>Публикация и базовое редактирование</li>
+          <li>PDF с отметкой ResuMake</li>
         </ul>
         <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
           <input type="hidden" name="plan" value="free">
@@ -48,15 +48,40 @@
       </div>
     </div>
   </div>
-  <div class="col-md-6">
+
+  <div class="col-md-4">
+    <div class="card h-100 {{ 'border-primary' if active_plan == 'one' else '' }}">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h4">One</h2>
+        <p class="display-6 mb-1">179 ₽<small class="fs-6 text-secondary">/ мес.</small></p>
+        <p class="text-secondary">Все возможности Premium для одного резюме.</p>
+        <ul class="mb-4">
+          <li>Одно резюме</li>
+          <li>Все пять шаблонов</li>
+          <li>Собственный адрес публичного резюме</li>
+          <li>PDF без отметки ResuMake</li>
+        </ul>
+        <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
+          <input type="hidden" name="plan" value="one">
+          <button class="btn btn-primary w-100" type="submit" {% if active_plan == "one" %}disabled{% endif %}>
+            {% if active_plan == "one" %}Текущий тариф{% else %}Включить One{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
     <div class="card h-100 {{ 'border-primary' if active_plan == 'premium' else '' }}">
       <div class="card-body d-flex flex-column">
         <h2 class="h4">Premium</h2>
-        <p class="text-secondary">Расширенные возможности для оформления и публикации.</p>
+        <p class="display-6 mb-1">499 ₽<small class="fs-6 text-secondary">/ мес.</small></p>
+        <p class="text-secondary">Полный доступ без ограничений по количеству резюме.</p>
         <ul class="mb-4">
-          <li>Все шаблоны, включая Premium</li>
-          <li>Собственный адрес публичного резюме</li>
-          <li>Экспорт PDF без отметки ResuMake</li>
+          <li>Неограниченное количество резюме</li>
+          <li>Все пять шаблонов</li>
+          <li>Собственные адреса публичных резюме</li>
+          <li>PDF без отметки ResuMake</li>
         </ul>
         <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
           <input type="hidden" name="plan" value="premium">
@@ -70,6 +95,6 @@
 </div>
 
 <div class="alert alert-info mt-4 mb-0" role="note">
-  <strong>Тестовый режим.</strong> Переключение выполняется без оплаты. Premium включается на 30 дней; интеграция с платёжной системой будет добавлена отдельно.
+  <strong>Тестовый режим.</strong> Переключение выполняется без оплаты. One и Premium включаются на 30 дней; подключение платёжной системы будет отдельным этапом.
 </div>
 {% endblock %}
