@@ -1,41 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Личный кабинет — ResuMake{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-  <div>
-    <p class="text-secondary mb-1">Личный кабинет</p>
-    <h1 class="h2 mb-0">Привет, {{ current_user.full_name or current_user.email }}!</h1>
-  </div>
-  <form method="post" action="{{ url_for('auth.logout') }}">
-    <button class="btn btn-outline-secondary" type="submit">Выйти</button>
-  </form>
+<div class="mb-4">
+  <p class="text-secondary mb-1">Личный кабинет</p>
+  <h1 class="h2 mb-0">Привет, {{ current_user.full_name or current_user.email }}!</h1>
 </div>
 <div class="row g-3">
   <div class="col-md-6">
-    <div class="card h-100"><div class="card-body">
+    <div class="card h-100 shadow-sm border-0"><div class="card-body p-4">
       <h2 class="h5">Мои резюме</h2>
       <p class="text-secondary">Создавай и редактируй свои резюме.</p>
       <a class="btn btn-primary btn-sm" href="{{ url_for('resumes.index') }}">Перейти к резюме</a>
     </div></div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100"><div class="card-body">
+    <div class="card h-100 shadow-sm border-0"><div class="card-body p-4">
       <h2 class="h5">Портфолио</h2>
       <p class="text-secondary">Создавай публичную страницу с описанием, проектами и ссылками.</p>
       <a class="btn btn-primary btn-sm" href="{{ url_for('portfolio.manage') }}">Управлять портфолио</a>
     </div></div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100"><div class="card-body">
+    <div class="card h-100 shadow-sm border-0"><div class="card-body p-4">
       <h2 class="h5">Подписка</h2>
       <p class="text-secondary">Посмотреть текущий тариф и управлять подпиской.</p>
       <a class="btn btn-outline-primary btn-sm" href="{{ url_for('main.subscription') }}">Моя подписка</a>
     </div></div>
   </div>
   <div class="col-md-6">
-    <div class="card h-100"><div class="card-body">
+    <div class="card h-100 shadow-sm border-0"><div class="card-body p-4">
       <h2 class="h5">Аккаунт</h2>
-      <p class="text-secondary mb-0">{{ current_user.email }}</p>
+      <p class="text-secondary mb-3">{{ current_user.email }}</p>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('account.settings') }}">Настройки аккаунта</a>
     </div></div>
   </div>
 </div>
