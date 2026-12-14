@@ -130,8 +130,7 @@ _EN_TRANSLATIONS = {
     "Удалить это резюме?": "Delete this resume?",
     "Удалить": "Delete",
     "Пока нет резюме": "No resumes yet",
-    "Создай первое резюме — его можно будет заполнить и оформить позже.": "Create your first resume. You can fill it in and style it later."
-
+    "Создай первое резюме — его можно будет заполнить и оформить позже.": "Create your first resume. You can fill it in and style it later.",
     "Редактор": "Editor",
     "К резюме": "Back to resume",
     "Конструктор резюме": "Resume builder",
