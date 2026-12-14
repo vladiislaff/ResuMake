@@ -170,3 +170,99 @@ def test_public_portfolio_does_not_render_unsafe_social_links(client, app):
     response = client.get("/p/safe-profile")
     assert response.status_code == 200
     assert "javascript:" not in response.get_data(as_text=True)
+
+
+def test_user_can_upload_avatar_and_see_it_on_public_portfolio(client, app):
+    from io import BytesIO
+
+    register_and_login(client, "portfolio-avatar@example.com")
+    response = client.post(
+        "/portfolio/profile",
+        data={
+            "full_name": "Иван Иванов",
+            "bio": "Обо мне",
+            "slug": "avatar-user",
+            "github": "",
+            "linkedin": "",
+            "website": "",
+            "avatar": (BytesIO(b"fake-png-content"), "avatar.png", "image/png"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 302
+    with app.app_context():
+        portfolio = db.session.query(Portfolio).one()
+        filename = portfolio.avatar_path
+        assert filename and filename.endswith(".png")
+
+    client.post("/portfolio/publish")
+    public_response = client.get("/p/avatar-user")
+    assert public_response.status_code == 200
+    assert b"/portfolio/uploads/" in public_response.data
+    image_response = client.get(f"/portfolio/uploads/{filename}")
+    assert image_response.status_code == 200
+    assert image_response.data == b"fake-png-content"
+
+
+def test_user_can_add_and_edit_project_with_image(client, app):
+    from io import BytesIO
+
+    register_and_login(client, "portfolio-edit-project@example.com")
+    save_profile(client)
+    response = client.post(
+        "/portfolio/projects",
+        data={
+            "title": "Старый проект",
+            "description": "Старое описание",
+            "url": "",
+            "image": (BytesIO(b"project-image"), "project.webp", "image/webp"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 302
+    with app.app_context():
+        item = db.session.query(PortfolioItem).one()
+        item_id = item.id
+        old_image = item.image_path
+        assert old_image.endswith(".webp")
+
+    response = client.post(f"/portfolio/projects/{item_id}/edit", data={
+        "title": "Обновлённый проект",
+        "description": "Новое описание",
+        "url": "https://example.com/new",
+    })
+    assert response.status_code == 302
+    with app.app_context():
+        item = db.session.get(PortfolioItem, item_id)
+        assert item.title == "Обновлённый проект"
+        assert item.description == "Новое описание"
+        assert item.url == "https://example.com/new"
+        assert item.image_path == old_image
+
+    client.post("/portfolio/publish")
+    response = client.get("/p/test-user")
+    assert response.status_code == 200
+    assert "Обновлённый проект" in response.get_data(as_text=True)
+
+
+def test_portfolio_rejects_non_image_upload(client, app):
+    from io import BytesIO
+
+    register_and_login(client, "portfolio-invalid-image@example.com")
+    response = client.post(
+        "/portfolio/profile",
+        data={
+            "full_name": "Иван",
+            "bio": "",
+            "slug": "image-user",
+            "github": "",
+            "linkedin": "",
+            "website": "",
+            "avatar": (BytesIO(b"not-an-image"), "payload.txt", "text/plain"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 302
+    with app.app_context():
+        portfolio = db.session.query(Portfolio).one()
+        assert portfolio.avatar_path is None
