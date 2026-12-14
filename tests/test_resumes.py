@@ -277,3 +277,41 @@ def test_section_save_preserves_experience_entry_order(client, app):
     assert response.status_code == 201
     assert response.json["content"]["entries"] == entries
 
+def test_about_section_rejects_text_over_1000_characters(client):
+    client.post("/register", data={
+        "email": "about-limit@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Проверка лимита"})
+    with client.application.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    response = client.put(
+        f"/resumes/{resume_id}/sections/about",
+        json={"content": {"text": "x" * 1001}},
+    )
+
+    assert response.status_code == 400
+    assert "1000 символов" in response.json["error"]
+
+
+def test_about_section_accepts_exactly_1000_characters(client):
+    client.post("/register", data={
+        "email": "about-limit-ok@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Проверка допустимого лимита"})
+    with client.application.app_context():
+        resume_id = db.session.query(Resume).one().id
+
+    text_value = "x" * 1000
+    response = client.put(
+        f"/resumes/{resume_id}/sections/about",
+        json={"content": {"text": text_value}},
+    )
+
+    assert response.status_code == 201
+    assert response.json["content"]["text"] == text_value
+
