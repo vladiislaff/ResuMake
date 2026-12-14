@@ -118,17 +118,11 @@ def test_preview_can_show_premium_design_without_selecting_it(client, app):
 def test_one_plan_unlocks_premium_templates_for_only_one_resume(client, app):
     register_user(client, "one-plan@example.com")
     client.post("/resumes/new", data={"title": "Первое резюме"})
-    client.post("/resumes/new", data={"title": "Второе резюме"})
 
     with app.app_context():
         user = db.session.query(User).filter_by(email="one-plan@example.com").one()
-        resumes = (
-            db.session.query(Resume)
-            .filter_by(user_id=user.id)
-            .order_by(Resume.created_at.asc(), Resume.id.asc())
-            .all()
-        )
-        first_resume_id, second_resume_id = resumes[0].id, resumes[1].id
+        first_resume = db.session.query(Resume).filter_by(user_id=user.id).one()
+        first_resume_id = first_resume.id
         now = datetime.now(timezone.utc)
         db.session.add(Subscription(
             user_id=user.id,
@@ -140,7 +134,16 @@ def test_one_plan_unlocks_premium_templates_for_only_one_resume(client, app):
         db.session.commit()
 
     first_gallery = client.get(f"/resumes/{first_resume_id}/templates").get_data(as_text=True)
-    second_gallery = client.get(f"/resumes/{second_resume_id}/templates").get_data(as_text=True)
-
     assert "Нужен Premium" not in first_gallery
-    assert "Нужен Premium" in second_gallery
+
+    # One includes Premium features for its single resume, but no second resume.
+    second_response = client.post(
+        "/resumes/new",
+        data={"title": "Второе резюме"},
+        follow_redirects=False,
+    )
+    assert second_response.status_code == 302
+    assert "/subscription" in second_response.headers["Location"]
+
+    with app.app_context():
+        assert db.session.query(Resume).filter_by(user_id=user.id).count() == 1
