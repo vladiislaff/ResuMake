@@ -12,11 +12,21 @@ def register(client, email):
 
 
 def make_admin(client, app, email="admin@example.com"):
+    # Ensure registration is performed as a logged-out visitor.
+    client.post("/logout")
     register(client, email)
     with app.app_context():
         user = db.session.query(User).filter_by(email=email).one()
         user.role = "admin"
         db.session.commit()
+
+    # Refresh the authenticated session after changing the role.
+    client.post("/logout")
+    response = client.post("/login", data={
+        "email": email,
+        "password": "secure-pass-123",
+    })
+    assert response.status_code == 302
 
 
 def test_admin_pages_require_login_and_admin_role(client):
