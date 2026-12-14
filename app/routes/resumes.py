@@ -11,6 +11,7 @@ from ..extensions import db
 from ..models import Export, Resume, Section, Subscription, Template, utcnow
 
 resumes_bp = Blueprint("resumes", __name__, url_prefix="/resumes")
+public_bp = Blueprint("public", __name__)
 
 # The functional requirements in section 5.3 include personal data as a section.
 SECTION_TYPES = (
@@ -124,8 +125,9 @@ def get_owned_resume_or_404(resume_id):
     return resume
 
 
-def get_resume_preview_data(resume):
-    section_data = {item.section_type: item.content for item in resume.sections}
+def get_resume_preview_data(resume, public_only=False):
+    visible_sections = [item for item in resume.sections if not public_only or item.is_public]
+    section_data = {item.section_type: item.content for item in visible_sections}
     personal = section_data.get("personal", {})
     raw_links = section_data.get("links", {})
     links = {
@@ -143,6 +145,62 @@ def get_resume_preview_data(resume):
         "links": links,
         "photo_url": safe_external_url(personal.get("photo")),
     }
+
+
+def has_active_premium_plan(user_id):
+    """Return whether the user has an active Premium subscription (not One)."""
+    subscriptions = db.session.scalars(
+        select(Subscription).where(
+            Subscription.user_id == user_id,
+            Subscription.plan == "premium",
+            Subscription.status == "active",
+        )
+    ).all()
+    now = utcnow()
+    for subscription in subscriptions:
+        start_date = subscription.starts_at
+        end_date = subscription.ends_at
+        if start_date is None or end_date is None:
+            continue
+        if start_date.tzinfo is None:
+            start_date = start_date.replace(tzinfo=timezone.utc)
+        if end_date.tzinfo is None:
+            end_date = end_date.replace(tzinfo=timezone.utc)
+        if start_date <= now < end_date:
+            return True
+    return False
+
+
+def normalize_resume_slug(value):
+    """Normalize a user-provided public slug and reject unsafe characters."""
+    value = (value or "").strip().lower()
+    value = re.sub(r"\\s+", "-", value)
+    value = re.sub(r"[^a-z0-9-]", "-", value)
+    value = re.sub(r"-{2,}", "-", value).strip("-")
+    if not 3 <= len(value) <= 120 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value):
+        return None
+    return value
+
+
+@public_bp.get("/r/<string:slug>")
+def public_resume(slug):
+    resume = db.session.scalar(
+        select(Resume).where(
+            Resume.slug == slug,
+            Resume.status == "published",
+        )
+    )
+    if resume is None:
+        abort(404)
+
+    template = resume.template or get_default_template()
+    preview_data = get_resume_preview_data(resume, public_only=True)
+    return render_template(
+        "resumes/public_resume.html",
+        resume=resume,
+        template=template,
+        **preview_data,
+    )
 
 
 @resumes_bp.get("/")
@@ -357,7 +415,73 @@ def export_pdf(resume_id):
 @login_required
 def show(resume_id):
     resume = get_owned_resume_or_404(resume_id)
-    return render_template("resumes/show.html", resume=resume)
+    return render_template(
+        "resumes/show.html",
+        resume=resume,
+        has_premium_plan=has_active_premium_plan(current_user.id),
+    )
+
+
+@resumes_bp.post("/<int:resume_id>/publish")
+@login_required
+def publish(resume_id):
+    resume = get_owned_resume_or_404(resume_id)
+    requested_slug = request.form.get("slug", "").strip()
+
+    if requested_slug:
+        if not has_active_premium_plan(current_user.id):
+            flash("Собственный адрес доступен только на тарифе Premium.", "warning")
+            return redirect(url_for("resumes.show", resume_id=resume.id))
+
+        slug = normalize_resume_slug(requested_slug)
+        if slug is None:
+            flash("Адрес должен содержать 3–120 символов: латинские буквы, цифры и дефисы.", "danger")
+            return redirect(url_for("resumes.show", resume_id=resume.id))
+
+        duplicate = db.session.scalar(
+            select(Resume.id).where(Resume.slug == slug, Resume.id != resume.id)
+        )
+        if duplicate is not None:
+            flash("Этот публичный адрес уже занят. Выбери другой.", "danger")
+            return redirect(url_for("resumes.show", resume_id=resume.id))
+        resume.slug = slug
+    elif not resume.slug:
+        resume.slug = f"resume-{resume.id}"
+
+    resume.status = "published"
+    resume.updated_at = utcnow()
+    db.session.commit()
+    flash("Резюме опубликовано. Теперь оно доступно по публичной ссылке.", "success")
+    return redirect(url_for("resumes.show", resume_id=resume.id))
+
+
+@resumes_bp.post("/<int:resume_id>/unpublish")
+@login_required
+def unpublish(resume_id):
+    resume = get_owned_resume_or_404(resume_id)
+    resume.status = "draft"
+    resume.updated_at = utcnow()
+    db.session.commit()
+    flash("Публикация снята. Публичная ссылка больше не открывается.", "success")
+    return redirect(url_for("resumes.show", resume_id=resume.id))
+
+
+@resumes_bp.post("/<int:resume_id>/visibility")
+@login_required
+def update_visibility(resume_id):
+    resume = get_owned_resume_or_404(resume_id)
+    selected_types = set(request.form.getlist("public_sections"))
+    valid_types = set(SECTION_TYPES)
+    if not selected_types.issubset(valid_types):
+        abort(400)
+
+    for section in resume.sections:
+        section.is_public = section.section_type in selected_types
+
+    resume.updated_at = utcnow()
+    db.session.commit()
+    flash("Настройки видимости сохранены.", "success")
+    return redirect(url_for("resumes.show", resume_id=resume.id))
 
 
 @resumes_bp.route("/<int:resume_id>/sections/<string:section_type>", methods=["PUT"])
