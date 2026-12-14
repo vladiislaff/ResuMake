@@ -1,10 +1,97 @@
 {% extends "base.html" %}
-{% block title %}ResuMake — конструктор резюме{% endblock %}
+{% block title %}ResuMake — резюме, которое работает на тебя{% endblock %}
+{% block head_extra %}
+<style>
+  .home-hero { position:relative; overflow:hidden; border-radius:2rem; background:radial-gradient(circle at 85% 15%,rgba(124,92,255,.25),transparent 30%),linear-gradient(135deg,#111827 0%,#202c4a 58%,#34245e 100%); color:#fff; }
+  .hero-orb { position:absolute; border-radius:50%; filter:blur(1px); pointer-events:none; animation:orb-float 9s ease-in-out infinite; }
+  .hero-orb.one { width:220px;height:220px;right:8%;top:-90px;background:rgba(111,91,255,.25); }
+  .hero-orb.two { width:140px;height:140px;right:38%;bottom:-95px;background:rgba(39,194,176,.2);animation-delay:-4s; }
+  .hero-content { position:relative;z-index:1; }
+  .hero-kicker { display:inline-flex;align-items:center;gap:.55rem;padding:.45rem .8rem;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;color:#d9ddff; }
+  .hero-title { max-width:760px;font-size:clamp(2.6rem,6vw,5rem);line-height:1.02;letter-spacing:-.055em;font-weight:800; }
+  .hero-title span { color:#b9a9ff; }
+  .resume-preview { max-width:330px;margin:auto;padding:1.35rem;border-radius:1.2rem;background:#fff;color:#172033;box-shadow:0 28px 80px rgba(0,0,0,.32);transform:rotate(3deg);animation:preview-float 6s ease-in-out infinite; }
+  .preview-line { height:7px;border-radius:99px;background:#e8eaf1;margin-top:.55rem; }
+  .preview-line.dark { background:#39415a;width:62%;height:10px; }
+  .preview-line.short { width:48%; }
+  .preview-pill { display:inline-block;width:64px;height:19px;border-radius:99px;background:#eeeaff;margin:.8rem .25rem 0 0; }
+  .feature-card { height:100%;border:1px solid #e9eaf1;border-radius:1.25rem;background:#fff;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+  .feature-card:hover { transform:translateY(-6px);box-shadow:0 18px 38px rgba(25,31,56,.09);border-color:#cfc5ff; }
+  .feature-icon { display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#f0edff;color:#6246d9;font-size:1.35rem; }
+  .step-number { display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#171d31;color:#fff;font-weight:700; }
+  @keyframes orb-float { 0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-18px,22px,0)} }
+  @keyframes preview-float { 0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-12px) rotate(1deg)} }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important;transition:none!important;scroll-behavior:auto!important; } }
+  @media (max-width:767.98px) { .home-hero{border-radius:1.35rem}.hero-title{font-size:clamp(2.5rem,12vw,4rem)}.resume-preview{margin-top:2rem;max-width:270px} }
+</style>
+{% endblock %}
 {% block content %}
-<section class="py-5">
-  <p class="text-uppercase text-secondary small fw-semibold">Резюме и портфолио</p>
-  <h1 class="display-4 fw-bold">Профессиональное резюме — проще, чем кажется.</h1>
-  <p class="lead mt-3">ResuMake поможет собрать резюме, скачать PDF и поделиться портфолио.</p>
-  <p class="text-secondary">Стартовый каркас приложения. Регистрация и редактор будут добавлены на следующих этапах.</p>
+<section class="home-hero p-4 p-lg-5 mb-5">
+  <div class="hero-orb one"></div><div class="hero-orb two"></div>
+  <div class="row align-items-center g-5 hero-content py-lg-4">
+    <div class="col-lg-7">
+      <div class="hero-kicker mb-4"><span>✦</span> Твой следующий шаг начинается здесь</div>
+      <h1 class="hero-title mb-4">Создай резюме, которое <span>заметят.</span></h1>
+      <p class="lead mb-4" style="max-width:590px;color:#d6d9e7">Собери профессиональное резюме, оформи портфолио и поделись результатом по одной ссылке. Без сложных редакторов и бесконечной возни с форматированием.</p>
+      <div class="d-flex flex-wrap gap-3">
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-light btn-lg px-4" href="{{ url_for('main.dashboard') }}">Открыть кабинет <span aria-hidden="true">→</span></a>
+        {% else %}
+          <a class="btn btn-light btn-lg px-4" href="{{ url_for('auth.register') }}">Создать резюме <span aria-hidden="true">→</span></a>
+          <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('auth.login') }}">У меня уже есть аккаунт</a>
+        {% endif %}
+      </div>
+      <p class="small mt-4 mb-0" style="color:#b9bfd2">Начни бесплатно · Выбери оформление · Скачай PDF или опубликуй онлайн</p>
+    </div>
+    <div class="col-lg-5">
+      <div class="resume-preview" aria-label="Пример оформления резюме">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#d9d2ff,#a9e8df)"></div>
+          <div class="flex-grow-1"><div class="preview-line dark mt-0"></div><div class="preview-line short"></div></div>
+        </div>
+        <div class="preview-line dark" style="width:42%;height:7px;margin-top:1.3rem"></div>
+        <div class="preview-line"></div><div class="preview-line short"></div>
+        <div class="preview-line dark" style="width:35%;height:7px;margin-top:1.3rem"></div>
+        <div class="preview-line"></div><div class="preview-line"></div><div class="preview-line short"></div>
+        <div class="preview-pill"></div><div class="preview-pill"></div><div class="preview-pill"></div>
+        <div class="small text-secondary mt-3">Профессионально. Чисто. По делу.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="text-center mx-auto mb-4" style="max-width:650px">
+    <p class="text-uppercase small fw-bold text-primary mb-2">Всё необходимое в одном месте</p>
+    <h2 class="display-6 fw-bold">От первой строки до готового результата</h2>
+    <p class="text-secondary">ResuMake помогает представить твой опыт так, чтобы работодателю было легко увидеть главное.</p>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">✎</div><h3 class="h5 fw-bold">Удобный конструктор</h3><p class="text-secondary mb-0">Заполняй разделы по шагам, редактируй содержание и настраивай порядок блоков.</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">▤</div><h3 class="h5 fw-bold">Стильные шаблоны</h3><p class="text-secondary mb-0">Выбери оформление под свою профессию и посмотри результат до экспорта.</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">↗</div><h3 class="h5 fw-bold">PDF и публичная ссылка</h3><p class="text-secondary mb-0">Скачай готовый PDF или опубликуй резюме, чтобы отправить его одной ссылкой.</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">◈</div><h3 class="h5 fw-bold">Личное портфолио</h3><p class="text-secondary mb-0">Собери проекты, описание и полезные ссылки на отдельной публичной странице.</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">☷</div><h3 class="h5 fw-bold">Несколько тарифов</h3><p class="text-secondary mb-0">Начни с базовых возможностей, а при необходимости открой дополнительные функции.</p></article></div>
+    <div class="col-md-4"><article class="feature-card p-4"><div class="feature-icon mb-3">⌘</div><h3 class="h5 fw-bold">Всё под контролем</h3><p class="text-secondary mb-0">Управляй резюме и портфолио из личного кабинета в одном месте.</p></article></div>
+  </div>
+</section>
+
+<section class="py-4 py-lg-5 mb-4">
+  <div class="text-center mb-5"><p class="text-uppercase small fw-bold text-primary mb-2">Три простых шага</p><h2 class="display-6 fw-bold">Как это работает</h2></div>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">1</div><div><h3 class="h5 fw-bold">Заполни профиль</h3><p class="text-secondary mb-0">Добавь контакты, опыт, образование и навыки.</p></div></div></div>
+    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">2</div><div><h3 class="h5 fw-bold">Выбери стиль</h3><p class="text-secondary mb-0">Подбери шаблон и проверь, как выглядит готовое резюме.</p></div></div></div>
+    <div class="col-md-4"><div class="d-flex gap-3"><div class="step-number flex-shrink-0">3</div><div><h3 class="h5 fw-bold">Поделись результатом</h3><p class="text-secondary mb-0">Экспортируй PDF или опубликуй страницу онлайн.</p></div></div></div>
+  </div>
+</section>
+
+<section class="rounded-4 p-4 p-lg-5 text-center" style="background:#f3f1ff">
+  <h2 class="display-6 fw-bold mb-3">Готов показать себя с лучшей стороны?</h2>
+  <p class="text-secondary mb-4">Создай аккаунт и собери первое резюме — это займёт всего несколько минут.</p>
+  {% if current_user.is_authenticated %}
+    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('resumes.index') }}">Перейти к резюме</a>
+  {% else %}
+    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('auth.register') }}">Начать бесплатно</a>
+  {% endif %}
 </section>
 {% endblock %}
