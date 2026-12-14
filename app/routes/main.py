@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 
 from ..extensions import db
-from ..models import Subscription, utcnow
+from ..models import Resume, Subscription, utcnow
 
 main_bp = Blueprint("main", __name__)
 
@@ -45,7 +45,12 @@ def index():
 @main_bp.get("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html")
+    resumes = db.session.scalars(
+        select(Resume)
+        .where(Resume.user_id == current_user.id)
+        .order_by(Resume.updated_at.desc(), Resume.id.desc())
+    ).all()
+    return render_template("dashboard.html", resumes=resumes)
 
 
 @main_bp.get("/subscription")
