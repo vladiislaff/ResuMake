@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 
 from flask import Flask, redirect, request, session, url_for
 from .config import Config
-from .extensions import db, migrate, login_manager, bcrypt
+from .extensions import db, migrate, login_manager, bcrypt, csrf
 from .i18n import SUPPORTED_LOCALES, get_locale, translate
 
 
@@ -40,6 +40,7 @@ def create_app(test_config=None):
     login_manager.login_message = "Для доступа к этой странице необходимо войти."
     login_manager.login_message_category = "info"
     bcrypt.init_app(app)
+    csrf.init_app(app)
 
     from . import models  # noqa: F401
     from .routes.main import main_bp
