@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Пользователь {{ user.email }} — Администрирование{% endblock %}
 {% block content %}
-<div class="mb-4">
+<div class="mb-4 rm-page-heading">
   <a class="text-decoration-none" href="{{ url_for('admin.users') }}">← К списку пользователей</a>
-  <h1 class="h2 mt-3">{{ user.full_name or user.email }}</h1>
+  <p class="eyebrow mt-3">Карточка пользователя</p><h1 class="h2">{{ user.full_name or user.email }}</h1>
   <p class="text-secondary mb-0">{{ user.email }} · роль: {{ user.role }} · регистрация: {{ user.created_at.strftime("%d.%m.%Y") }}</p>
 </div>
 
