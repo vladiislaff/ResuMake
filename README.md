@@ -52,7 +52,9 @@ ResuMake — учебный веб-сервис для создания резю
 - Flask
 - Flask-SQLAlchemy, Flask-Migrate
 - Flask-Login, Flask-Bcrypt
-- SQLite для локальной разработки
+- SQLite для локальной разработки, PostgreSQL для production
+- psycopg 3 для подключения к PostgreSQL
+- Gunicorn как production WSGI-сервер
 - Jinja2, Bootstrap 5
 - WeasyPrint для генерации PDF
 - pytest для тестирования
@@ -133,6 +135,37 @@ python run.py
 **http://127.0.0.1:5001**
 
 Встроенный сервер Flask запускается в режиме отладки и предназначен только для локальной разработки.
+
+## Production-конфигурация
+
+Для production необходимо задать переменные окружения:
+
+- `APP_ENV=production` — включает production-настройки.
+- `SECRET_KEY` — обязательный случайный секретный ключ. При отсутствии ключа приложение не запустится.
+- `DATABASE_URL` — строка подключения к PostgreSQL. Поддерживаются URL с префиксами `postgres://` и `postgresql://`; приложение приводит их к драйверу psycopg 3.
+- `PORT` — порт, который предоставляет хостинг.
+
+Пример строки подключения:
+
+```text
+postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME
+```
+
+На сервере установите зависимости из `requirements.txt`, задайте переменные окружения и выполните миграции:
+
+```bash
+flask --app wsgi:app db upgrade
+```
+
+Запуск production WSGI-сервера:
+
+```bash
+gunicorn --bind 0.0.0.0:$PORT wsgi:app
+```
+
+В production включаются Secure, HttpOnly и SameSite=Lax для session cookies. Не используйте встроенный сервер Flask с `debug=True` для публичного размещения.
+
+Это базовая конфигурация приложения, а не завершённый deployment: перед публичным запуском ещё нужно подключить CSRF-защиту, проверить хранение загруженных файлов на постоянном диске или внешнем хранилище и настроить платформу хостинга.
 
 ## Тесты
 
