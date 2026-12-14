@@ -14,6 +14,16 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    if app.config.get("APP_ENV") == "production" and not app.config.get("SECRET_KEY"):
+        raise RuntimeError("SECRET_KEY must be set when APP_ENV=production.")
+
+    database_uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+    if database_uri.startswith("postgres://"):
+        database_uri = "postgresql+psycopg://" + database_uri[len("postgres://"):]
+    elif database_uri.startswith("postgresql://"):
+        database_uri = "postgresql+psycopg://" + database_uri[len("postgresql://"):]
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_uri
+
     os.makedirs(app.instance_path, exist_ok=True)
 
     db.init_app(app)
