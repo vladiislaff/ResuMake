@@ -76,7 +76,8 @@
       <strong>Проекты</strong>
       <small>Добавляй работы и управляй уже созданными</small>
     </span>
-    <span class="rm-content-count me-2">{{ portfolio.items|length }} проектов</span>
+    {% set project_count = portfolio.items|length %}
+    <span class="rm-content-count me-2">{{ project_count }} {% if project_count % 10 == 1 and project_count % 100 != 11 %}проект{% elif project_count % 10 in [2, 3, 4] and project_count % 100 not in [12, 13, 14] %}проекта{% else %}проектов{% endif %}</span>
     <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
   </summary>
   <div class="rm-disclosure-body">
@@ -127,14 +128,7 @@
                   </div>
                   <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
                     <button class="btn btn-primary btn-sm" type="submit">Сохранить изменения</button>
-                    <div class="dropdown">
-                      <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Дополнительные действия с проектом">⋯</button>
-                      <ul class="dropdown-menu rm-project-menu">
-                        <li>
-                          <button class="dropdown-item text-danger" type="submit" form="delete-project-{{ item.id }}">Удалить проект</button>
-                        </li>
-                      </ul>
-                    </div>
+                    <button class="btn btn-outline-danger btn-sm" type="submit" form="delete-project-{{ item.id }}">Удалить проект</button>
                   </div>
                 </form>
               </div>
