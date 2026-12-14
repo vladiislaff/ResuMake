@@ -146,6 +146,7 @@
 (() => {
   const resumeId = {{ resume.id|tojson }};
   const sectionData = {{ section_data|tojson }};
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
   const sectionTypes = ["personal", "about", "experience", "education", "skills", "languages", "links"];
   const status = document.getElementById("save-status");
   const navigation = document.getElementById("section-navigation");
@@ -340,7 +341,7 @@
     try {
       const response = await fetch("/resumes/" + resumeId + "/sections/" + type, {
         method: "PUT",
-        headers: {"Content-Type": "application/json"},
+        headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken},
         body: JSON.stringify({content: collect(type)})
       });
       const result = await response.json();
@@ -397,6 +398,7 @@
     try {
       const response = await fetch("/resumes/" + resumeId + "/photo", {
         method: "POST",
+        headers: {"X-CSRFToken": csrfToken},
         body: formData
       });
       const result = await response.json();
