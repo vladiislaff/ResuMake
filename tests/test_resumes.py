@@ -546,3 +546,38 @@ def test_user_cannot_publish_another_users_resume(client, app):
 
     login(client, "publish-owner@example.com")
     assert client.post(f"/resumes/{resume_id}/publish").status_code == 404
+
+
+
+def test_user_can_change_public_visibility_of_resume_sections(client, app):
+    client.post("/register", data={
+        "email": "visibility@example.com",
+        "password": "secure-pass-123",
+        "password_confirm": "secure-pass-123",
+    })
+    client.post("/resumes/new", data={"title": "Видимость разделов"})
+    with app.app_context():
+        resume = db.session.query(Resume).one()
+        resume_id = resume.id
+        from app.models import Section
+        db.session.add_all([
+            Section(resume_id=resume_id, section_type="personal", position=0,
+                    content={"full_name": "Иван Иванов"}, is_public=True),
+            Section(resume_id=resume_id, section_type="about", position=1,
+                    content={"text": "Скрытый текст"}, is_public=True),
+        ])
+        db.session.commit()
+
+    response = client.post(
+        f"/resumes/{resume_id}/visibility",
+        data={"public_sections": ["personal"]},
+    )
+    assert response.status_code == 302
+
+    with app.app_context():
+        from app.models import Section
+        sections = {
+            section.section_type: section.is_public
+            for section in db.session.query(Section).filter_by(resume_id=resume_id).all()
+        }
+        assert sections == {"personal": True, "about": False}
