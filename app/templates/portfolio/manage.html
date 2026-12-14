@@ -77,7 +77,7 @@
       <small>{{ _('Добавляй работы и управляй уже созданными') }}</small>
     </span>
     {% set project_count = portfolio.items|length %}
-    <span class="rm-content-count me-2">{{ _('Проектов:') }} {{ project_count }}</span>
+    <span class="rm-content-count me-2">{{ project_count }} {{ _('проект') if project_count % 10 == 1 and project_count % 100 != 11 else _('проекта') if project_count % 10 in [2, 3, 4] and project_count % 100 not in [12, 13, 14] else _('проектов') }}</span>
     <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
   </summary>
   <div class="rm-disclosure-body">
