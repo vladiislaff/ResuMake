@@ -64,7 +64,7 @@ ResuMake — учебный веб-сервис для создания резю
 Если репозиторий ещё не склонирован:
 
 ```bash
-git clone https://github.com/vladiislaff/ResuMake.git
+git clone --branch feature/resume-crud https://github.com/vladiislaff/ResuMake.git
 cd ResuMake
 ```
 
@@ -72,7 +72,7 @@ cd ResuMake
 
 ```bash
 git switch feature/resume-crud
-git pull --ff-only ResuMake feature/resume-crud
+git pull --ff-only
 ```
 
 ### 2. Создать виртуальное окружение
