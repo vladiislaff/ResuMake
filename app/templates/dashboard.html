@@ -50,11 +50,20 @@
           <div class="min-w-0">
             <div class="d-flex flex-wrap align-items-center gap-2">
               <strong>{{ resume.title }}</strong>
-              <span class="badge {{ "text-bg-success" if resume.status == "published" else "text-bg-secondary" }}">{{ _("Опубликовано") if resume.status == "published" else _("Черновик") }}</span>
+              {% set resume_accessible = current_plan == 'premium' or resume.id == primary_resume_id %}
+              {% if resume_accessible %}
+                <span class="badge {{ "text-bg-success" if resume.status == "published" else "text-bg-secondary" }}">{{ _("Опубликовано") if resume.status == "published" else _("Черновик") }}</span>
+              {% else %}
+                <span class="badge text-bg-danger">{{ _("Недоступно на тарифе") }}</span>
+              {% endif %}
             </div>
             <small class="text-secondary">{{ _("Изменено:") }} {{ resume.updated_at.strftime("%d.%m.%Y") }}</small>
           </div>
-          <a class="btn btn-outline-primary btn-sm" href="{{ url_for("resumes.show", resume_id=resume.id) }}">{{ _("Открыть") }}</a>
+          {% if resume_accessible %}
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for("resumes.show", resume_id=resume.id) }}">{{ _("Открыть") }}</a>
+          {% else %}
+            <span class="small text-secondary">{{ _("Требуется Premium") }}</span>
+          {% endif %}
         </div>
       {% endfor %}
     </div>
