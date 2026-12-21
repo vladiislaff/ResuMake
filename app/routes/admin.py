@@ -123,6 +123,26 @@ def update_template(template_id):
     return redirect(url_for("admin.templates"))
 
 
+@admin_bp.post("/templates/<int:template_id>/delete")
+@admin_required
+def delete_template(template_id):
+    template = db.session.get(Template, template_id)
+    if template is None:
+        abort(404)
+    if template.resumes:
+        flash(
+            "Нельзя удалить шаблон, который используется в резюме. "
+            "Сначала назначь этим резюме другой шаблон.",
+            "danger",
+        )
+        return redirect(url_for("admin.templates"))
+
+    db.session.delete(template)
+    db.session.commit()
+    flash("Шаблон удалён.", "success")
+    return redirect(url_for("admin.templates"))
+
+
 @admin_bp.get("/users")
 @admin_required
 def users():
