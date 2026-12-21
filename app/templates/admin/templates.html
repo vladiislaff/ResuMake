@@ -40,6 +40,11 @@
     <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="premium-{{ template.id }}" name="is_premium" value="1" {% if template.is_premium %}checked{% endif %}><label class="form-check-label" for="premium-{{ template.id }}">{{ _('Только для Premium') }}</label></div>
     <button class="btn btn-outline-primary btn-sm mt-3" type="submit">{{ _('Сохранить') }}</button>
   </form>
+  <form method="post" action="{{ url_for('admin.delete_template', template_id=template.id) }}" class="mt-2"
+        onsubmit="return confirm('{{ _('Удалить этот шаблон?') }}');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Удалить шаблон') }}</button>
+  </form>
 </div></div>
 {% else %}
 <p class="text-secondary">{{ _('Шаблонов пока нет.') }}</p>
