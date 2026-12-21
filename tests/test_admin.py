@@ -95,6 +95,48 @@ def test_admin_rejects_unsafe_template_paths_and_duplicate_names(client, app):
     assert "уже существует" in response.get_data(as_text=True)
 
 
+def test_admin_can_delete_unused_template(client, app):
+    make_admin(client, app)
+    with app.app_context():
+        template = Template(
+            name="Удаляемый",
+            preview_path="previews/remove.svg",
+            html_path="resumes/templates/remove.html",
+            css_path="css/resumes/remove.css",
+        )
+        db.session.add(template)
+        db.session.commit()
+        template_id = template.id
+
+    response = client.post(
+        f"/admin/templates/{template_id}/delete",
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert "Шаблон удалён." in response.get_data(as_text=True)
+    with app.app_context():
+        assert db.session.get(Template, template_id) is None
+
+
+def test_admin_cannot_delete_template_used_by_resume(client, app):
+    make_admin(client, app)
+    client.post("/resumes/new", data={"title": "Resume using template"})
+    with app.app_context():
+        resume = db.session.query(Resume).filter_by(title="Resume using template").one()
+        template = db.session.get(Template, resume.template_id)
+        assert template is not None
+        template_id = template.id
+
+    response = client.post(
+        f"/admin/templates/{template_id}/delete",
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert "Нельзя удалить шаблон" in response.get_data(as_text=True)
+    with app.app_context():
+        assert db.session.get(Template, template_id) is not None
+
+
 def test_admin_can_view_users_and_hide_published_content(client, app):
     register(client, "portfolio-owner@example.com")
     client.post("/resumes/new", data={"title": "Публичное резюме"})
