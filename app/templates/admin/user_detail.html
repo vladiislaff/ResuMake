@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Пользователь') }} {{ user.email }} — {{ _('Администрирование') }}{% endblock %}
+{% block content %}
+<div class="mb-4 rm-page-heading">
+  <a class="text-decoration-none" href="{{ url_for('admin.users') }}">{{ _('← К списку пользователей') }}</a>
+  <p class="eyebrow mt-3">{{ _('Карточка пользователя') }}</p><h1 class="h2">{{ user.full_name or user.email }}</h1>
+  <p class="text-secondary mb-0">{{ user.email }} · {{ _('роль:') }} {{ user.role }} · {{ _('регистрация:') }} {{ user.created_at.strftime("%d.%m.%Y") }}</p>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5">{{ _('Резюме') }} ({{ resumes|length }})</h2>
+  {% for resume in resumes %}
+    <div class="border rounded p-3 mb-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <strong>{{ resume.title }}</strong>
+          <div class="small text-secondary">#{{ resume.id }} · {{ _("Опубликовано") if resume.status == "published" else _("Черновик") }} · {{ resume.updated_at.strftime("%d.%m.%Y %H:%M") }}</div>
+          {% if resume.slug %}<a class="small" href="{{ url_for('public.public_resume', slug=resume.slug, _external=True) }}" target="_blank" rel="noopener">{{ _('Публичная ссылка') }}</a>{% endif %}
+        </div>
+        {% if resume.status == "published" %}
+        <form method="post" action="{{ url_for('admin.hide_resume', resume_id=resume.id) }}" onsubmit="return confirm({{ _('Скрыть это резюме?')|tojson }});">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Скрыть') }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}<p class="text-secondary mb-0">{{ _('У пользователя пока нет резюме.') }}</p>{% endfor %}
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="h5">{{ _('Портфолио') }}</h2>
+  {% if portfolio %}
+    <p class="mb-1"><strong>/p/{{ portfolio.slug or _("без адреса") }}</strong></p>
+    <p class="text-secondary small">{{ _("Опубликовано") if portfolio.is_published else _("Черновик") }} · {{ _('проектов:') }} {{ portfolio.items|length }}</p>
+    {% if portfolio.is_published %}
+    <form method="post" action="{{ url_for('admin.hide_portfolio', portfolio_id=portfolio.id) }}" onsubmit="return confirm({{ _('Скрыть портфолио?')|tojson }});">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Скрыть портфолио') }}</button>
+    </form>
+    {% endif %}
+  {% else %}<p class="text-secondary mb-0">{{ _('Пользователь ещё не создал портфолио.') }}</p>{% endif %}
+</div></div>
+{% endblock %}

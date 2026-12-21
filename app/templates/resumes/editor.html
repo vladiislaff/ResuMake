@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Редактор') }} — {{ resume.title }} — ResuMake{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a class="text-decoration-none" href="{{ url_for('resumes.show', resume_id=resume.id) }}">← {{ _('К резюме') }}</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 rm-page-heading">
+  <div>
+    <p class="eyebrow">{{ _('Конструктор резюме') }}</p>
+    <h1 class="h2 mb-1">{{ resume.title }}</h1>
+    <p class="text-secondary mb-0">{{ _('Изменения сохраняются при переходе между блоками.') }}</p>
+  </div>
+  <div class="d-flex align-items-center gap-3"><span id="save-status" class="small text-secondary" role="status" aria-live="polite">{{ _('Все изменения загружены') }}</span></div>
+</div>
+
+<div class="row g-4">
+  <aside class="col-lg-3">
+    <div class="list-group" id="section-navigation">
+      <button type="button" class="list-group-item list-group-item-action active" data-section-target="personal">1. {{ _('Личные данные') }}</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="about">2. {{ _('О себе') }}</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="experience">3. {{ _('Опыт работы') }}</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="education">4. {{ _('Образование') }}</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="skills">5. {{ _('Навыки') }}</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="languages">6. {{ _('Языки') }}</button>
+      <button type="button" class="list-group-item list-group-item-action" data-section-target="links">7. {{ _('Ссылки') }}</button>
+    </div>
+  </aside>
+
+  <section class="col-lg-9">
+    <div class="card">
+      <div class="card-body p-4">
+        <form data-section-form="personal">
+          <h2 class="h4 mb-3">{{ _('Личные данные') }}</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="personal-full-name">{{ _('ФИО') }}</label>
+              <input class="form-control" id="personal-full-name" data-field="full_name" autocomplete="name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-position">{{ _('Желаемая должность') }}</label>
+              <input class="form-control" id="personal-position" data-field="desired_position">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-city">{{ _('Город') }}</label>
+              <input class="form-control" id="personal-city" data-field="city" autocomplete="address-level2">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-phone">{{ _('Телефон') }}</label>
+              <input class="form-control" id="personal-phone" data-field="phone" autocomplete="tel">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-email">Email</label>
+              <input class="form-control" id="personal-email" type="email" data-field="email" autocomplete="email">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="personal-photo-file">{{ _('Фотография') }}</label>
+              <input class="form-control" id="personal-photo-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+              <input type="hidden" id="personal-photo" data-field="photo">
+              <div class="form-text">{{ _('PNG, JPG или WEBP. Максимум 5 МБ.') }}</div>
+              <div id="personal-photo-preview" class="rm-resume-photo-preview mt-3" {% if not photo_url %}hidden{% endif %}>
+                <img id="personal-photo-image" src="{{ photo_url or '' }}" alt="{{ _('Фото для резюме') }}">
+                <button type="button" class="btn btn-outline-danger btn-sm" id="remove-resume-photo">{{ _('Удалить фото') }}</button>
+              </div>
+              <div id="photo-upload-status" class="form-text" role="status" aria-live="polite"></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="personal-messengers">{{ _('Мессенджеры') }}</label>
+              <textarea class="form-control" id="personal-messengers" rows="2" data-field="messengers" placeholder="{{ _('Например: Telegram — @username') }}"></textarea>
+            </div>
+          </div>
+        </form>
+
+        <form data-section-form="about" hidden>
+          <h2 class="h4 mb-3">{{ _('О себе') }}</h2>
+          <label class="form-label" for="about-text">{{ _('Кратко расскажи о себе') }}</label>
+          <textarea class="form-control" id="about-text" rows="8" maxlength="1000" data-field="text" aria-describedby="about-counter" placeholder="{{ _('Опыт, специализация, сильные стороны и профессиональные цели...') }}"></textarea>
+          <div class="form-text d-flex justify-content-between">
+            <span>{{ _('Расскажи о своём опыте, специализации и профессиональных целях.') }}</span>
+            <span id="about-counter" aria-live="polite">0 / 1000</span>
+          </div>
+        </form>
+
+        <form data-section-form="experience" hidden>
+          <h2 class="h4 mb-3">{{ _('Опыт работы') }}</h2>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-secondary small mb-0">{{ _('Добавь места работы и основные достижения.') }}</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-add-entry="experience">{{ _('Добавить место работы') }}</button>
+          </div>
+          <div data-entry-container="experience"></div>
+        </form>
+
+        <form data-section-form="education" hidden>
+          <h2 class="h4 mb-3">{{ _('Образование') }}</h2>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-secondary small mb-0">{{ _('Можно добавить несколько записей об образовании.') }}</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-add-entry="education">{{ _('Добавить образование') }}</button>
+          </div>
+          <div data-entry-container="education"></div>
+        </form>
+
+        <form data-section-form="skills" hidden>
+          <h2 class="h4 mb-3">{{ _('Навыки') }}</h2>
+          <label class="form-label" for="skills-items">{{ _('Перечисли навыки через запятую') }}</label>
+          <textarea class="form-control" id="skills-items" rows="5" data-field="items" placeholder="Python, Flask, SQLAlchemy, Git"></textarea>
+          <div class="form-text">{{ _('При сохранении навыки будут записаны как отдельные элементы.') }}</div>
+        </form>
+
+        <form data-section-form="languages" hidden>
+          <h2 class="h4 mb-3">{{ _('Языки') }}</h2>
+          <div class="d-flex justify-content-end mb-3">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-add-entry="languages">{{ _('Добавить язык') }}</button>
+          </div>
+          <div data-entry-container="languages"></div>
+        </form>
+
+        <form data-section-form="links" hidden>
+          <h2 class="h4 mb-3">{{ _('Ссылки') }}</h2>
+          <div class="mb-3">
+            <label class="form-label" for="links-github">GitHub</label>
+            <input class="form-control" id="links-github" type="url" data-field="github" placeholder="https://github.com/username">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="links-linkedin">LinkedIn</label>
+            <input class="form-control" id="links-linkedin" type="url" data-field="linkedin" placeholder="https://www.linkedin.com/in/username">
+          </div>
+          <div>
+            <label class="form-label" for="links-website">{{ _('Личный сайт') }}</label>
+            <input class="form-control" id="links-website" type="url" data-field="website" placeholder="https://example.com">
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2 mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-outline-secondary" id="previous-section">← {{ _('Назад') }}</button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary" id="save-section">{{ _('Сохранить блок') }}</button>
+            <button type="button" class="btn btn-primary" id="next-section">{{ _('Следующий блок →') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const resumeId = {{ resume.id|tojson }};
+  const sectionData = {{ section_data|tojson }};
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+  const sectionTypes = ["personal", "about", "experience", "education", "skills", "languages", "links"];
+  const status = document.getElementById("save-status");
+  const navigation = document.getElementById("section-navigation");
+  const requestedSection = new URLSearchParams(window.location.search).get("section");
+  let activeType = sectionTypes.includes(requestedSection) ? requestedSection : "personal";
+  let isSaving = false;
+
+  const tr = {
+    workPlace: {{ _('Место работы')|tojson }},
+    education: {{ _('Образование')|tojson }},
+    language: {{ _('Язык')|tojson }},
+    company: {{ _('Компания')|tojson }},
+    position: {{ _('Должность')|tojson }},
+    period: {{ _('Период')|tojson }},
+    description: {{ _('Обязанности и достижения')|tojson }},
+    institution: {{ _('Учебное заведение')|tojson }},
+    specialty: {{ _('Специальность')|tojson }},
+    extraInfo: {{ _('Дополнительная информация')|tojson }},
+    level: {{ _('Уровень владения')|tojson }},
+    up: {{ _('Выше')|tojson }},
+    down: {{ _('Ниже')|tojson }},
+    moveUp: {{ _('Переместить запись выше')|tojson }},
+    moveDown: {{ _('Переместить запись ниже')|tojson }},
+    saving: {{ _('Сохраняю...')|tojson }},
+    saveError: {{ _('Не удалось сохранить раздел.')|tojson }},
+    savedAt: {{ _('Сохранено в')|tojson }},
+    done: {{ _('Готово')|tojson }},
+    updatingPhoto: {{ _('Обновляю фотографию...')|tojson }},
+    uploadPhotoError: {{ _('Не удалось загрузить фотографию.')|tojson }},
+    photoUploaded: {{ _('Фотография загружена.')|tojson }},
+    photoRemoved: {{ _('Фотография удалена.')|tojson }}
+  };
+
+  const entryConfig = {
+    experience: [
+      ["company", tr.company, "text"],
+      ["position", tr.position, "text"],
+      ["period", tr.period, "text"],
+      ["description", tr.description, "textarea"]
+    ],
+    education: [
+      ["institution", tr.institution, "text"],
+      ["specialty", tr.specialty, "text"],
+      ["period", tr.period, "text"],
+      ["description", tr.extraInfo, "textarea"]
+    ],
+    languages: [
+      ["language", tr.language, "text"],
+      ["level", tr.level, "text"]
+    ]
+  };
+  function addEntry(type, values = {}) {
+    const container = document.querySelector('[data-entry-container="' + type + '"]');
+    const row = document.createElement("div");
+    row.className = "border rounded-3 p-3 mb-3";
+    row.dataset.entryRow = type;
+
+    const header = document.createElement("div");
+    header.className = "d-flex justify-content-between align-items-center mb-3";
+    const title = document.createElement("strong");
+    title.textContent = type === "experience" ? tr.workPlace : (type === "education" ? tr.education : tr.language);
+    const controls = document.createElement("div");
+    controls.className = "d-flex gap-2";
+
+    const moveUp = document.createElement("button");
+    moveUp.type = "button";
+    moveUp.className = "btn btn-sm btn-outline-secondary";
+    moveUp.textContent = tr.up;
+    moveUp.setAttribute("aria-label", tr.moveUp);
+    moveUp.addEventListener("click", () => {
+      const previous = row.previousElementSibling;
+      if (previous) container.insertBefore(row, previous);
+      updateEntryControls(container);
+    });
+
+    const moveDown = document.createElement("button");
+    moveDown.type = "button";
+    moveDown.className = "btn btn-sm btn-outline-secondary";
+    moveDown.textContent = tr.down;
+    moveDown.setAttribute("aria-label", tr.moveDown);
+    moveDown.addEventListener("click", () => {
+      const next = row.nextElementSibling;
+      if (next) container.insertBefore(next, row);
+      updateEntryControls(container);
+    });
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-sm btn-outline-danger";
+    remove.textContent = {{ _("Удалить")|tojson }};
+    remove.addEventListener("click", () => {
+      row.remove();
+      updateEntryControls(container);
+    });
+
+    controls.append(moveUp, moveDown, remove);
+    header.append(title, controls);
+    row.append(header);
+
+    const fields = document.createElement("div");
+    fields.className = "row g-3";
+    for (const [key, labelText, kind] of entryConfig[type]) {
+      const col = document.createElement("div");
+      col.className = kind === "textarea" ? "col-12" : "col-md-6";
+      const label = document.createElement("label");
+      label.className = "form-label d-block w-100";
+      label.textContent = labelText;
+      const input = document.createElement(kind === "textarea" ? "textarea" : "input");
+      input.className = "form-control";
+      if (kind === "textarea") { input.rows = 6; input.classList.add("rm-entry-description"); }
+      input.dataset.entryField = key;
+      input.value = values[key] || "";
+      label.append(input);
+      col.append(label);
+      fields.append(col);
+    }
+    row.append(fields);
+    container.append(row);
+    updateEntryControls(container);
+  }
+
+  function updateEntryControls(container) {
+    const rows = Array.from(container.querySelectorAll("[data-entry-row]"));
+    rows.forEach((entryRow, index) => {
+      const buttons = entryRow.querySelectorAll("button");
+      const moveUp = buttons[0];
+      const moveDown = buttons[1];
+      moveUp.disabled = index === 0;
+      moveDown.disabled = index === rows.length - 1;
+    });
+  }
+
+  function updateAboutCounter() {
+    const field = document.getElementById("about-text");
+    const counter = document.getElementById("about-counter");
+    counter.textContent = field.value.length + " / 1000";
+  }
+
+  function hydrate() {
+    for (const type of sectionTypes) {
+      const data = sectionData[type] || {};
+      const form = document.querySelector('[data-section-form="' + type + '"]');
+      if (!form) continue;
+
+      for (const field of form.querySelectorAll("[data-field]")) {
+        const key = field.dataset.field;
+        if (type === "skills" && key === "items") {
+          field.value = Array.isArray(data.items) ? data.items.join(", ") : "";
+        } else {
+          field.value = data[key] || "";
+        }
+      }
+
+      if (entryConfig[type]) {
+        const savedEntries = Array.isArray(data.entries) ? data.entries : [];
+        if (savedEntries.length) savedEntries.forEach(entry => addEntry(type, entry));
+        else addEntry(type);
+      }
+    }
+    updateAboutCounter();
+  }
+
+  function collect(type) {
+    const form = document.querySelector('[data-section-form="' + type + '"]');
+    const content = {};
+    for (const field of form.querySelectorAll("[data-field]")) {
+      const key = field.dataset.field;
+      if (type === "skills" && key === "items") {
+        content.items = field.value.split(",").map(value => value.trim()).filter(Boolean);
+      } else {
+        content[key] = field.value.trim();
+      }
+    }
+
+    if (entryConfig[type]) {
+      content.entries = Array.from(form.querySelectorAll("[data-entry-row]")).map(row => {
+        const entry = {};
+        for (const field of row.querySelectorAll("[data-entry-field]")) {
+          entry[field.dataset.entryField] = field.value.trim();
+        }
+        return entry;
+      }).filter(entry => Object.values(entry).some(Boolean));
+    }
+    return content;
+  }
+
+  async function saveSection(type) {
+    if (isSaving) return false;
+    isSaving = true;
+    status.textContent = tr.saving;
+    status.className = "small text-secondary";
+    try {
+      const response = await fetch("/resumes/" + resumeId + "/sections/" + type, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json", "X-CSRFToken": csrfToken},
+        body: JSON.stringify({content: collect(type)})
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || tr.saveError);
+      sectionData[type] = result.content;
+      status.textContent = tr.savedAt + " " + new Date().toLocaleTimeString();
+      status.className = "small text-success";
+      return true;
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = "small text-danger";
+      return false;
+    } finally {
+      isSaving = false;
+    }
+  }
+
+  function activate(type) {
+    activeType = type;
+    document.querySelectorAll("[data-section-form]").forEach(form => {
+      form.hidden = form.dataset.sectionForm !== type;
+    });
+    navigation.querySelectorAll("[data-section-target]").forEach(button => {
+      button.classList.toggle("active", button.dataset.sectionTarget === type);
+    });
+    const index = sectionTypes.indexOf(type);
+    document.getElementById("previous-section").disabled = index === 0;
+    document.getElementById("next-section").textContent =
+      index === sectionTypes.length - 1 ? tr.done : {{ _("Следующий блок →")|tojson }};
+  }
+
+  navigation.addEventListener("click", async event => {
+    const button = event.target.closest("[data-section-target]");
+    if (!button || button.dataset.sectionTarget === activeType) return;
+    if (await saveSection(activeType)) activate(button.dataset.sectionTarget);
+  });
+
+  document.querySelectorAll("[data-add-entry]").forEach(button => {
+    button.addEventListener("click", () => addEntry(button.dataset.addEntry));
+  });
+
+  document.getElementById("about-text").addEventListener("input", updateAboutCounter);
+
+  const photoFileInput = document.getElementById("personal-photo-file");
+  const photoValueInput = document.getElementById("personal-photo");
+  const photoPreview = document.getElementById("personal-photo-preview");
+  const photoImage = document.getElementById("personal-photo-image");
+  const photoStatus = document.getElementById("photo-upload-status");
+  const initialPhotoUrl = {{ photo_url|tojson }};
+
+  async function updatePhoto(formData) {
+    photoStatus.textContent = tr.updatingPhoto;
+    photoStatus.className = "form-text text-secondary";
+    try {
+      const response = await fetch("/resumes/" + resumeId + "/photo", {
+        method: "POST",
+        headers: {"X-CSRFToken": csrfToken},
+        body: formData
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || tr.uploadPhotoError);
+      photoValueInput.value = result.photo;
+      sectionData.personal = sectionData.personal || {};
+      sectionData.personal.photo = result.photo;
+      if (result.url) {
+        photoImage.src = result.url;
+        photoPreview.hidden = false;
+      } else {
+        photoImage.removeAttribute("src");
+        photoPreview.hidden = true;
+      }
+      photoStatus.textContent = result.url ? tr.photoUploaded : tr.photoRemoved;
+      photoStatus.className = "form-text text-success";
+    } catch (error) {
+      photoStatus.textContent = error.message;
+      photoStatus.className = "form-text text-danger";
+      photoFileInput.value = "";
+    }
+  }
+
+  photoFileInput.addEventListener("change", () => {
+    if (!photoFileInput.files.length) return;
+    const formData = new FormData();
+    formData.append("photo", photoFileInput.files[0]);
+    updatePhoto(formData);
+  });
+
+  document.getElementById("remove-resume-photo").addEventListener("click", () => {
+    const formData = new FormData();
+    formData.append("remove", "1");
+    updatePhoto(formData);
+    photoFileInput.value = "";
+  });
+
+  document.getElementById("save-section").addEventListener("click", () => saveSection(activeType));
+  document.getElementById("previous-section").addEventListener("click", async () => {
+    const index = sectionTypes.indexOf(activeType);
+    if (index > 0 && await saveSection(activeType)) activate(sectionTypes[index - 1]);
+  });
+  document.getElementById("next-section").addEventListener("click", async () => {
+    if (!await saveSection(activeType)) return;
+    const index = sectionTypes.indexOf(activeType);
+    if (index < sectionTypes.length - 1) activate(sectionTypes[index + 1]);
+    else window.location.href = "/resumes/" + resumeId;
+  });
+
+  hydrate();
+  if (initialPhotoUrl) {
+    photoImage.src = initialPhotoUrl;
+    photoPreview.hidden = false;
+  }
+  activate(activeType);
+})();
+</script>
+{% endblock %}

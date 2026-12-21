@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Администрирование') }} — ResuMake{% endblock %}
+{% block content %}
+<div class="mb-4 rm-page-heading">
+  <p class="eyebrow">{{ _('Управление сервисом') }}</p>
+  <h1 class="h2">{{ _('Административная панель') }}</h1>
+  <p class="text-secondary">{{ _('Управление шаблонами и модерация публичных страниц.') }}</p>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value in [
+    (_('Пользователи'), users_count),
+    (_('Шаблоны'), templates_count),
+    (_('Опубликованные резюме'), published_resumes_count),
+    (_('Опубликованные портфолио'), published_portfolios_count)
+  ] %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100"><div class="card-body">
+      <p class="text-secondary small mb-1">{{ label }}</p>
+      <p class="h3 mb-0">{{ value }}</p>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{{ url_for('admin.templates') }}">{{ _('Управление шаблонами') }}</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('admin.users') }}">{{ _('Пользователи') }}</a>
+  <a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">{{ _('В личный кабинет') }}</a>
+</div>
+{% endblock %}

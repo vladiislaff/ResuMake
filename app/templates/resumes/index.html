@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Мои резюме') }} — ResuMake{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 rm-page-heading">
+  <div>
+    <p class="eyebrow">{{ _('Твоя работа') }}</p>
+    <h1 class="h2 mb-0">{{ _('Мои резюме') }}</h1>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('resumes.create') }}">{{ _('Создать резюме') }}</a>
+</div>
+
+{% if resumes %}
+  <div class="row g-3">
+    {% for resume in resumes %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h2 class="h5">{{ resume.title }}</h2>
+              {% set resume_accessible = current_plan == 'premium' or resume.id == primary_resume_id %}
+              {% if resume_accessible %}
+                <span class="badge {{ 'text-bg-success' if resume.status == 'published' else 'text-bg-secondary' }}">{{ _('Опубликовано') if resume.status == 'published' else _('Черновик') }}</span>
+              {% else %}
+                <span class="badge text-bg-danger">{{ _('Недоступно на тарифе') }}</span>
+              {% endif %}
+            </div>
+            <p class="small text-secondary mb-3">
+              {{ _('Изменено:') }} {{ resume.updated_at.strftime("%d.%m.%Y") }}
+            </p>
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              {% if resume_accessible %}
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{{ url_for('resumes.show', resume_id=resume.id) }}">{{ _('Открыть') }}</a>
+                <a class="btn btn-outline-secondary btn-sm"
+                   href="{{ url_for('resumes.edit', resume_id=resume.id) }}">{{ _('Переименовать') }}</a>
+                <form method="post" action="{{ url_for('resumes.copy_resume', resume_id=resume.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-secondary btn-sm" type="submit">{{ _('Скопировать') }}</button>
+                </form>
+                <form method="post" action="{{ url_for('resumes.delete', resume_id=resume.id) }}"
+                      onsubmit="return confirm({{ _('Удалить это резюме?')|tojson }});">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Удалить') }}</button>
+                </form>
+              {% else %}
+                <p class="small text-secondary mb-0">{{ _('Подключи Premium, чтобы снова получить доступ ко всем действиям с этим резюме.') }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="rm-empty-state">
+    <div class="rm-empty-icon">▤</div><h2 class="h4">{{ _('Пока нет резюме') }}</h2>
+    <p class="text-secondary">{{ _('Создай первое резюме — его можно будет заполнить и оформить позже.') }}</p>
+    <a class="btn btn-primary" href="{{ url_for('resumes.create') }}">Создать резюме</a>
+  </div>
+{% endif %}
+{% endblock %}

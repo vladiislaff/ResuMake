@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Настройки аккаунта') }} — ResuMake{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <p class="text-secondary mb-1">{{ _('Личный кабинет') }}</p>
+  <h1 class="h2">{{ _('Настройки аккаунта') }}</h1>
+  <p class="text-secondary mb-0">{{ _('Управляй личными данными и безопасностью входа.') }}</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-1">{{ _('Личные данные') }}</h2>
+        <p class="text-secondary small mb-4">{{ _('Имя и email, которые используются в ResuMake.') }}</p>
+        <form method="post" action="{{ url_for('account.update_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="full_name">{{ _('Имя') }}</label>
+            <input class="form-control" id="full_name" name="full_name" maxlength="160" value="{{ current_user.full_name or '' }}" autocomplete="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" type="email" id="email" name="email" required maxlength="254" value="{{ current_user.email }}" autocomplete="email">
+          </div>
+          <button class="btn btn-primary" type="submit">{{ _('Сохранить изменения') }}</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-1">{{ _('Изменить пароль') }}</h2>
+        <p class="text-secondary small mb-4">{{ _('Для смены пароля сначала подтверди текущий.') }}</p>
+        <form method="post" action="{{ url_for('account.update_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="current_password">{{ _('Текущий пароль') }}</label>
+            <input class="form-control" type="password" id="current_password" name="current_password" required autocomplete="current-password">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="new_password">{{ _('Новый пароль') }}</label>
+            <input class="form-control" type="password" id="new_password" name="new_password" minlength="8" required autocomplete="new-password">
+            <div class="form-text">{{ _('Не менее 8 символов.') }}</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password_confirm">{{ _('Повтори новый пароль') }}</label>
+            <input class="form-control" type="password" id="password_confirm" name="password_confirm" minlength="8" required autocomplete="new-password">
+          </div>
+          <button class="btn btn-outline-primary" type="submit">{{ _('Изменить пароль') }}</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="card border-danger-subtle shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5 text-danger mb-2">{{ _('Удаление аккаунта') }}</h2>
+        <p class="text-secondary small">{{ _('Это действие необратимо. Будут удалены твои резюме, портфолио, проекты и история подписок.') }}</p>
+        <form method="post" action="{{ url_for('account.delete_account') }}" onsubmit="return confirm('{{ _('Точно удалить аккаунт и все связанные данные? Это действие нельзя отменить.') }}');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="delete_password">{{ _('Текущий пароль') }}</label>
+            <input class="form-control" type="password" id="delete_password" name="password" required autocomplete="current-password">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="confirmation">{{ _('Введи слово УДАЛИТЬ') }}</label>
+            <input class="form-control" id="confirmation" name="confirmation" required autocomplete="off">
+          </div>
+          <button class="btn btn-outline-danger" type="submit">{{ _('Удалить аккаунт навсегда') }}</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

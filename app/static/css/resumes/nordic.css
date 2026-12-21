@@ -1,0 +1,110 @@
+/* Nordic resume template — scoped styles */
+.resume-nordic {
+  --nordic-ink: #20352f;
+  --nordic-muted: #687b73;
+  --nordic-accent: #477b68;
+  --nordic-line: #dce7e1;
+  color: var(--nordic-ink);
+  border-top: 9px solid var(--nordic-accent);
+  padding: 54px 62px 38px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.resume-nordic .nordic-header {
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--nordic-line);
+}
+.resume-nordic .nordic-mark {
+  margin-bottom: 18px;
+  color: var(--nordic-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+.resume-nordic .nordic-header-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.resume-nordic h1 {
+  color: var(--nordic-ink);
+  font-size: 35px;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.resume-nordic .nordic-role {
+  margin: 9px 0 0;
+  color: var(--nordic-accent);
+  font-size: 18px;
+  font-weight: 600;
+}
+.resume-nordic .nordic-photo {
+  width: 104px;
+  height: 104px;
+  border-radius: 12px;
+  border: 3px solid #e8f0eb;
+}
+.resume-nordic .nordic-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 22px;
+  color: var(--nordic-muted);
+  font-size: 12px;
+}
+.resume-nordic .resume-section {
+  margin-top: 24px;
+}
+.resume-nordic .resume-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+  color: var(--nordic-accent);
+  font-size: 13px;
+  letter-spacing: .13em;
+}
+.resume-nordic .resume-section h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--nordic-line);
+}
+.resume-nordic .resume-entry {
+  margin-bottom: 17px;
+}
+.resume-nordic .resume-entry-heading strong {
+  color: var(--nordic-ink);
+}
+.resume-nordic .resume-entry-heading span,
+.resume-nordic .resume-entry-subtitle {
+  color: var(--nordic-muted);
+}
+.resume-nordic .resume-skill-list li {
+  border: 1px solid var(--nordic-line);
+  border-radius: 5px;
+  background: #f3f7f4;
+  color: #355b4c;
+  padding: 4px 10px;
+}
+.resume-nordic .resume-plain-list {
+  color: #3c5148;
+}
+.resume-nordic a {
+  color: var(--nordic-accent);
+}
+.resume-nordic .nordic-footer {
+  margin-top: 35px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nordic-line);
+  color: #91a098;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .resume-nordic { padding: 30px 22px; }
+  .resume-nordic .nordic-header-main { align-items: flex-start; }
+  .resume-nordic h1 { font-size: 28px; }
+  .resume-nordic .nordic-photo { width: 78px; height: 78px; }
+}

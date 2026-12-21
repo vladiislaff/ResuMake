@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }} — ResuMake{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a class="text-decoration-none" href="{{ url_for('resumes.index') }}">← {{ _('К моим резюме') }}</a>
+</div>
+
+<section class="rm-resume-hero mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div class="min-w-0">
+      <p class="eyebrow mb-2">{% if resume.status == "published" %}{{ _('Публичное резюме') }}{% else %}{{ _('Ваше резюме') }}{% endif %}</p>
+      <h1 class="h2 mb-2">{{ resume.title }}</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2 small text-secondary">
+        <span>{{ _('Создано') }} {{ resume.created_at.strftime("%d.%m.%Y") }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ _('Шаблон:') }} {{ _(resume.template.name if resume.template else "не выбран") }}</span>
+        {% if resume.status == "published" %}
+          <span class="badge text-bg-success">{{ _('Опубликовано') }}</span>
+        {% else %}
+          <span class="badge text-bg-secondary">{{ _('Черновик') }}</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center rm-resume-actions">
+      <a class="btn btn-primary" href="{{ url_for('resumes.preview', resume_id=resume.id) }}">
+        <span aria-hidden="true">◉</span> {{ _('Предпросмотр') }}
+      </a>
+      <a class="btn btn-outline-primary" href="{{ url_for('resumes.export_pdf', resume_id=resume.id) }}">
+        <span aria-hidden="true">↓</span> {{ _('Экспорт PDF') }}
+      </a>
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary rm-more-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ _('Дополнительные действия') }}">
+          <span aria-hidden="true">···</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end rm-resume-menu">
+          <li><a class="dropdown-item" href="{{ url_for('resumes.editor', resume_id=resume.id) }}">{{ _('Редактировать содержание') }}</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('resumes.template_gallery', resume_id=resume.id) }}">{{ _('Изменить шаблон') }}</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('resumes.edit', resume_id=resume.id) }}">{{ _('Переименовать') }}</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{{ url_for('resumes.delete', resume_id=resume.id) }}" onsubmit="return confirm({{ _('Удалить это резюме? Это действие нельзя отменить.')|tojson }});">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="dropdown-item text-danger" type="submit">{{ _('Удалить резюме') }}</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% set section_items = [
+  {"type": "personal", "title": _("Личные данные"), "description": _("Имя, должность и контакты"), "number": "01", "symbol": "◉"},
+  {"type": "about", "title": _("О себе"), "description": _("Краткий профессиональный профиль"), "number": "02", "symbol": "✎"},
+  {"type": "experience", "title": _("Опыт работы"), "description": _("Места работы и достижения"), "number": "03", "symbol": "▤"},
+  {"type": "education", "title": _("Образование"), "description": _("Учебные заведения и специальность"), "number": "04", "symbol": "⌂"},
+  {"type": "skills", "title": _("Навыки"), "description": _("Профессиональные навыки"), "number": "05", "symbol": "✳"},
+  {"type": "languages", "title": _("Языки"), "description": _("Языки и уровень владения"), "number": "06", "symbol": "文"},
+  {"type": "links", "title": _("Ссылки"), "description": _("GitHub, LinkedIn и сайт"), "number": "07", "symbol": "↗"}
+] %}
+{% set completed = namespace(total=0) %}
+
+<section class="card rm-content-panel mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <p class="eyebrow mb-1">{{ _('Структура резюме') }}</p>
+        <h2 class="h4 mb-1">{{ _('Содержание') }}</h2>
+        <p class="text-secondary small mb-0">{{ _('Выбери раздел, чтобы перейти к его заполнению.') }}</p>
+      </div>
+      <span class="rm-content-count">{{ _('7 разделов') }}</span>
+    </div>
+    <div class="row g-3">
+      {% for item in section_items %}
+        {% set section = resume.sections|selectattr('section_type', 'equalto', item.type)|first %}
+        {% set state = namespace(complete=false) %}
+        {% if section %}
+          {% set data = section.content or {} %}
+          {% if item.type == "personal" %}
+            {% if data.get("full_name") or data.get("desired_position") or data.get("email") or data.get("phone") %}{% set state.complete = true %}{% endif %}
+          {% elif item.type == "about" %}
+            {% if data.get("text") %}{% set state.complete = true %}{% endif %}
+          {% elif item.type == "skills" %}
+            {% if data.get("items") %}{% set state.complete = true %}{% endif %}
+          {% elif item.type == "links" %}
+            {% if data.get("github") or data.get("linkedin") or data.get("website") %}{% set state.complete = true %}{% endif %}
+          {% elif item.type in ["experience", "education", "languages"] %}
+            {% for entry in data.get("entries", []) %}
+              {% if entry.values()|select|list|length > 0 %}{% set state.complete = true %}{% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endif %}
+        {% if state.complete %}{% set completed.total = completed.total + 1 %}{% endif %}
+        <div class="col-md-6">
+          <a class="rm-content-item {% if state.complete %}is-complete{% endif %}" href="{{ url_for('resumes.editor', resume_id=resume.id, section=item.type) }}">
+            <span class="rm-content-symbol" aria-hidden="true">{{ item.symbol }}</span>
+            <span class="rm-content-copy">
+              <span class="rm-content-title">{{ item.title }}</span>
+              <span class="rm-content-description">{{ item.description }}</span>
+              <span class="rm-content-status">{% if state.complete %}<span class="rm-status-dot"></span> {{ _('Заполнено') }}{% else %}<span class="rm-status-dot is-empty"></span> {{ _('Пока пусто') }}{% endif %}</span>
+            </span>
+            <span class="rm-content-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+      <span class="small text-secondary">{{ _('Заполнено разделов:') }} <strong class="text-body">{{ completed.total }} {{ _('из') }} 7</strong></span>
+      <span class="small text-secondary">{{ ((completed.total / 7) * 100)|round|int }}%</span>
+    </div>
+    <div class="rm-progress-track mt-2" role="progressbar" aria-label="{{ _('Заполненность резюме') }}" aria-valuemin="0" aria-valuemax="7" aria-valuenow="{{ completed.total }}">
+      <span style="width: {{ (completed.total / 7 * 100)|round|int }}%"></span>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('resumes.editor', resume_id=resume.id) }}">{{ _('Открыть редактор целиком') }}</a>
+    </div>
+  </div>
+</section>
+
+<details class="rm-disclosure mb-3">
+  <summary class="rm-disclosure-summary">
+    <span class="rm-disclosure-icon" aria-hidden="true">↗</span>
+    <span class="rm-disclosure-heading">
+      <strong>{{ _('Публикация') }}</strong>
+      <small>{% if resume.status == "published" %}{{ _('Резюме доступно по публичной ссылке') }}{% else %}{{ _('Резюме пока видно только вам') }}{% endif %}</small>
+    </span>
+    {% if resume.status == "published" %}
+      <span class="badge text-bg-success me-2">{{ _('Опубликовано') }}</span>
+    {% else %}
+      <span class="badge text-bg-secondary me-2">{{ _('Не опубликовано') }}</span>
+    {% endif %}
+    <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="rm-disclosure-body">
+    {% if resume.status == "published" %}
+      <div class="rm-public-url mb-3">
+        <div class="small text-secondary mb-1">{{ _('Публичная ссылка') }}</div>
+        <a href="{{ url_for('public.public_resume', slug=resume.slug, _external=True) }}" target="_blank" rel="noopener">{{ url_for('public.public_resume', slug=resume.slug, _external=True) }}</a>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="post" action="{{ url_for('resumes.unpublish', resume_id=resume.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Снять с публикации') }}</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="text-secondary small mb-3">{{ _('Опубликуй резюме, чтобы поделиться им по отдельной ссылке. В публичной версии отобразятся только открытые разделы.') }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('resumes.publish', resume_id=resume.id) }}" class="rm-publish-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if has_premium_plan %}
+        <label class="form-label" for="resume-slug">{{ _('Короткий адрес (Premium)') }}</label>
+        <div class="input-group">
+          <span class="input-group-text">/r/</span>
+          <input class="form-control" id="resume-slug" name="slug" value="{{ resume.slug or '' }}" maxlength="120" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" placeholder="ivan-ivanov">
+        </div>
+        <div class="form-text">{{ _('Можно оставить поле пустым — адрес будет создан автоматически.') }}</div>
+      {% elif not resume.slug %}
+        <p class="small text-secondary mb-2">{{ _('Адрес будет создан автоматически. Собственный короткий адрес доступен на Premium.') }}</p>
+      {% endif %}
+      <button class="btn btn-primary btn-sm mt-3" type="submit">{% if resume.status == "published" %}{{ _('Сохранить настройки публикации') }}{% else %}{{ _('Опубликовать резюме') }}{% endif %}</button>
+    </form>
+  </div>
+</details>
+
+<details class="rm-disclosure">
+  <summary class="rm-disclosure-summary">
+    <span class="rm-disclosure-icon" aria-hidden="true">◉</span>
+    <span class="rm-disclosure-heading">
+      <strong>{{ _('Видимость разделов') }}</strong>
+      <small>{{ _('Настрой, что увидят посетители публичной страницы') }}</small>
+    </span>
+    {% if resume.sections %}
+      <span class="rm-content-count me-2">{{ resume.sections|selectattr('is_public')|list|length }} {{ _('из') }} {{ resume.sections|length }} {{ _('открыты') }}</span>
+    {% else %}
+      <span class="rm-content-count me-2">{{ _('Пока нет разделов') }}</span>
+    {% endif %}
+    <span class="rm-disclosure-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="rm-disclosure-body">
+    {% if resume.sections %}
+      <form method="post" action="{{ url_for('resumes.update_visibility', resume_id=resume.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p class="small text-secondary mb-3">{{ _('Скрытые разделы останутся в резюме и будут доступны вам в редакторе, но не появятся на публичной странице.') }}</p>
+        <div class="rm-visibility-list">
+          {% for section in resume.sections|sort(attribute='position') %}
+            <label class="rm-visibility-row">
+              <span>
+                <strong>{{ _({
+                  "personal": "Личные данные", "about": "О себе", "experience": "Опыт работы",
+                  "education": "Образование", "skills": "Навыки", "languages": "Языки", "links": "Ссылки"
+                }.get(section.section_type, section.section_type)) }}</strong>
+                <small>{% if section.is_public %}{{ _('Отображается публично') }}{% else %}{{ _('Скрыт от посетителей') }}{% endif %}</small>
+              </span>
+              <input class="form-check-input" type="checkbox" name="public_sections" value="{{ section.section_type }}" {% if section.is_public %}checked{% endif %} aria-label="{{ _('Показывать раздел') }} {{ _(section.section_type) }}">
+            </label>
+          {% endfor %}
+        </div>
+        <button class="btn btn-outline-primary btn-sm mt-3" type="submit">{{ _('Сохранить видимость') }}</button>
+      </form>
+    {% else %}
+      <p class="text-secondary small mb-0">{{ _('Сначала заполни хотя бы один раздел в редакторе — здесь появятся настройки его видимости.') }}</p>
+    {% endif %}
+  </div>
+</details>
+{% endblock %}

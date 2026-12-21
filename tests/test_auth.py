@@ -102,3 +102,132 @@ def test_logout_ends_session(client):
     response = client.post("/logout", follow_redirects=True)
     assert response.status_code == 200
     assert client.get("/dashboard").status_code == 302
+
+
+def test_language_switch_persists_and_translates_auth_pages(client):
+    russian = client.get("/login")
+    assert 'lang="ru"' in russian.get_data(as_text=True)
+    assert "Войти в ResuMake" in russian.get_data(as_text=True)
+
+    switched = client.post(
+        "/language/en",
+        headers={"Referer": "http://localhost/login"},
+        follow_redirects=True,
+    )
+    body = switched.get_data(as_text=True)
+    assert switched.status_code == 200
+    assert 'lang="en"' in body
+    assert "Log in to ResuMake" in body
+    assert "Welcome back" in body
+
+    register = client.get("/register")
+    register_body = register.get_data(as_text=True)
+    assert 'lang="en"' in register_body
+    assert "Create an account" in register_body
+
+
+def test_language_switch_ignores_unsupported_locale(client):
+    response = client.post("/language/fr", follow_redirects=True)
+    body = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'lang="ru"' in body
+
+def test_auth_flash_messages_are_translated_to_english(client):
+    client.post("/language/en")
+
+    invalid_login = client.post("/login", data={
+        "email": "missing@example.com",
+        "password": "wrong-password",
+    })
+    login_body = invalid_login.get_data(as_text=True)
+    assert invalid_login.status_code == 401
+    assert "Invalid email or password." in login_body
+    assert "Неверный email или пароль." not in login_body
+
+    invalid_registration = client.post("/register", data={
+        "email": "not-an-email",
+        "password": "short",
+        "password_confirm": "different",
+    })
+    registration_body = invalid_registration.get_data(as_text=True)
+    assert invalid_registration.status_code == 400
+    assert "Enter a valid email address." in registration_body
+    assert "Password must be at least 8 characters long." in registration_body
+    assert "Passwords do not match." in registration_body
+
+def test_auth_flash_messages_are_translated_to_english(client):
+    client.post("/language/en")
+
+    invalid_login = client.post("/login", data={
+        "email": "missing@example.com",
+        "password": "wrong-password",
+    })
+    login_body = invalid_login.get_data(as_text=True)
+    assert invalid_login.status_code == 401
+    assert "Invalid email or password." in login_body
+    assert "Неверный email или пароль." not in login_body
+
+    invalid_registration = client.post("/register", data={
+        "email": "not-an-email",
+        "password": "short",
+        "password_confirm": "different",
+    })
+    registration_body = invalid_registration.get_data(as_text=True)
+    assert invalid_registration.status_code == 400
+    assert "Enter a valid email address." in registration_body
+    assert "Password must be at least 8 characters long." in registration_body
+    assert "Passwords do not match." in registration_body
+
+
+
+def test_forgot_password_page_is_available_and_linked_from_login(client):
+    login = client.get("/login")
+    assert login.status_code == 200
+    assert "/forgot-password" in login.get_data(as_text=True)
+
+    page = client.get("/forgot-password")
+    body = page.get_data(as_text=True)
+    assert page.status_code == 200
+    assert "Восстановление пароля" in body
+    assert 'name="email"' in body
+
+
+def test_forgot_password_shows_generic_confirmation_without_sending_email(client, app):
+    with app.app_context():
+        user = User(email="recovery@example.com")
+        user.set_password("secure-pass-123")
+        db.session.add(user)
+        db.session.commit()
+
+    known = client.post("/forgot-password", data={"email": "recovery@example.com"}, follow_redirects=True)
+    unknown = client.post("/forgot-password", data={"email": "unknown@example.com"}, follow_redirects=True)
+
+    expected = "Если аккаунт с таким email существует, инструкция отправлена."
+    assert known.status_code == 200
+    assert unknown.status_code == 200
+    assert expected in known.get_data(as_text=True)
+    assert expected in unknown.get_data(as_text=True)
+
+
+def test_forgot_password_page_is_translated_to_english(client):
+    client.post("/language/en")
+    response = client.get("/forgot-password")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'lang="en"' in body
+    assert "Password recovery" in body
+    assert "Send instructions" in body
+
+
+def test_forgot_password_confirmation_is_translated_to_english(client):
+    client.post("/language/en")
+    response = client.post(
+        "/forgot-password",
+        data={"email": "someone@example.com"},
+        follow_redirects=True,
+    )
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "If an account with this email exists, recovery instructions have been sent." in body

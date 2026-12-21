@@ -81,6 +81,23 @@ def login():
     return render_template("auth/login.html")
 
 
+@auth_bp.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.dashboard"))
+
+    if request.method == "POST":
+        # Учебная заглушка: письмо не отправляется. Ответ одинаковый
+        # для существующих и неизвестных адресов, чтобы не раскрывать аккаунты.
+        flash(
+            "Если аккаунт с таким email существует, инструкция отправлена.",
+            "info",
+        )
+        return redirect(url_for("auth.forgot_password"))
+
+    return render_template("auth/forgot_password.html")
+
+
 @auth_bp.post("/logout")
 @login_required
 def logout():

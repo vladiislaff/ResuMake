@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ _('Моя подписка') }} — ResuMake{% endblock %}
+{% block content %}
+<div class="mb-4 rm-page-heading">
+  <p class="eyebrow">{{ _('Аккаунт') }}</p>
+  <h1 class="h2">{{ _('Моя подписка') }}</h1>
+  <p class="text-secondary mb-0">{{ _('Выбери тариф с подходящими возможностями.') }}</p>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <p class="text-secondary mb-1">{{ _('Текущий тариф') }}</p>
+        <h2 class="h3 mb-1">{{ "Premium" if active_plan == "premium" else ("One" if active_plan == "one" else "Free") }}</h2>
+        {% if active_plan != "free" and active_subscription %}
+          <p class="text-secondary mb-0">{{ _('Действует до') }} {{ active_subscription.ends_at.strftime("%d.%m.%Y %H:%M") }}</p>
+        {% else %}
+          <p class="text-secondary mb-0">{{ _('Доступны базовые возможности ResuMake.') }}</p>
+        {% endif %}
+      </div>
+      <span class="badge {{ 'text-bg-success' if active_plan != 'free' else 'text-bg-secondary' }}">
+        {{ _("Активна") if active_plan != "free" else _("Бесплатный тариф") }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card rm-plan-card {{ 'is-current' if active_plan == 'free' else '' }}">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h4">Free</h2>
+        <p class="display-6 mb-1">0 ₽</p>
+        <p class="text-secondary">{{ _('Для знакомства с ResuMake.') }}</p>
+        <ul class="mb-4">
+          <li>{{ _('Одно резюме') }}</li>
+          <li>{{ _('Три бесплатных шаблона') }}</li>
+          <li>{{ _('Публикация и базовое редактирование') }}</li>
+          <li>{{ _('PDF с отметкой ResuMake') }}</li>
+        </ul>
+        <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="plan" value="free">
+          <button class="btn btn-outline-secondary w-100" type="submit" {% if active_plan == "free" %}disabled{% endif %}>
+            {% if active_plan == "free" %}{{ _('Текущий тариф') }}{% else %}{{ _('Переключиться на Free') }}{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card rm-plan-card {{ 'is-current' if active_plan == 'one' else '' }}">
+      <div class="card-body d-flex flex-column">
+        <h2 class="h4">One</h2>
+        <p class="display-6 mb-1">179 ₽<small class="fs-6 text-secondary">/ мес.</small></p>
+        <p class="text-secondary">{{ _('Все возможности Premium для одного резюме.') }}</p>
+        <ul class="mb-4">
+          <li>{{ _('Одно резюме') }}</li>
+          <li>{{ _('Все пять шаблонов') }}</li>
+          <li>{{ _('Собственный адрес публичного резюме') }}</li>
+          <li>{{ _('PDF без отметки ResuMake') }}</li>
+        </ul>
+        <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="plan" value="one">
+          <button class="btn btn-primary w-100" type="submit" {% if active_plan == "one" %}disabled{% endif %}>
+            {% if active_plan == "one" %}{{ _('Текущий тариф') }}{% else %}{{ _('Включить One') }}{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card rm-plan-card is-featured {{ 'is-current' if active_plan == 'premium' else '' }}">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center gap-2"><h2 class="h4 mb-0">Premium</h2><span class="rm-plan-label">{{ _('Максимум возможностей') }}</span></div>
+        <p class="display-6 mb-1">499 ₽<small class="fs-6 text-secondary">/ мес.</small></p>
+        <p class="text-secondary">{{ _('Полный доступ без ограничений по количеству резюме.') }}</p>
+        <ul class="mb-4">
+          <li>{{ _('Неограниченное количество резюме') }}</li>
+          <li>{{ _('Все пять шаблонов') }}</li>
+          <li>{{ _('Собственные адреса публичных резюме') }}</li>
+          <li>{{ _('PDF без отметки ResuMake') }}</li>
+        </ul>
+        <form class="mt-auto" method="post" action="{{ url_for('main.switch_subscription') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="plan" value="premium">
+          <button class="btn btn-primary w-100" type="submit" {% if active_plan == "premium" %}disabled{% endif %}>
+            {% if active_plan == "premium" %}{{ _('Текущий тариф') }}{% else %}{{ _('Включить Premium') }}{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-info mt-4 mb-0" role="note">
+  <strong>{{ _('Тестовый режим.') }}</strong> {{ _('Переключение выполняется без оплаты. One и Premium включаются на 30 дней; подключение платёжной системы будет отдельным этапом.') }}
+</div>
+{% endblock %}

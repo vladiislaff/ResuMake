@@ -1,0 +1,36 @@
+{% if about.get("text") %}
+<section class="resume-section"><h2>{{ _('О себе') }}</h2><p class="preserve-lines">{{ about.text }}</p></section>
+{% endif %}
+{% if experience.get("entries") %}
+<section class="resume-section"><h2>{{ _('Опыт работы') }}</h2>
+  {% for entry in experience.entries %}
+  <div class="resume-entry"><div class="resume-entry-heading"><strong>{{ entry.position }}</strong><span>{{ entry.period }}</span></div>
+    <div class="resume-entry-subtitle">{{ entry.company }}</div>
+    {% if entry.description %}<p class="preserve-lines">{{ entry.description }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% if education.get("entries") %}
+<section class="resume-section"><h2>{{ _('Образование') }}</h2>
+  {% for entry in education.entries %}
+  <div class="resume-entry"><div class="resume-entry-heading"><strong>{{ entry.institution }}</strong><span>{{ entry.period }}</span></div>
+    {% if entry.specialty %}<div class="resume-entry-subtitle">{{ entry.specialty }}</div>{% endif %}
+    {% if entry.description %}<p class="preserve-lines">{{ entry.description }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% if skills.get("items") %}
+<section class="resume-section"><h2>{{ _('Навыки') }}</h2><ul class="resume-skill-list">{% for skill in skills["items"] %}<li>{{ skill }}</li>{% endfor %}</ul></section>
+{% endif %}
+{% if languages.get("entries") %}
+<section class="resume-section"><h2>{{ _('Языки') }}</h2><ul class="resume-plain-list">{% for entry in languages.entries %}<li><strong>{{ entry.language }}</strong>{% if entry.level %} — {{ entry.level }}{% endif %}</li>{% endfor %}</ul></section>
+{% endif %}
+{% if links.github or links.linkedin or links.website %}
+<section class="resume-section"><h2>{{ _('Ссылки') }}</h2><ul class="resume-plain-list">
+  {% if links.github %}<li><a href="{{ links.github }}" target="_blank" rel="noopener noreferrer">GitHub</a></li>{% endif %}
+  {% if links.linkedin %}<li><a href="{{ links.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>{% endif %}
+  {% if links.website %}<li><a href="{{ links.website }}" target="_blank" rel="noopener noreferrer">{{ _('Личный сайт') }}</a></li>{% endif %}
+</ul></section>
+{% endif %}
