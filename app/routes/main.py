@@ -42,6 +42,23 @@ def index():
     return render_template("index.html")
 
 
+def get_primary_resume_id(user_id):
+    """The oldest resume remains the account's primary resume on limited plans."""
+    return db.session.scalar(
+        select(Resume.id)
+        .where(Resume.user_id == user_id)
+        .order_by(Resume.created_at.asc(), Resume.id.asc())
+        .limit(1)
+    )
+
+
+def is_resume_accessible(user_id, resume):
+    """Premium unlocks every resume; Free and One unlock only the primary one."""
+    if get_current_plan(user_id) == "premium":
+        return True
+    return resume.id == get_primary_resume_id(user_id)
+
+
 @main_bp.get("/dashboard")
 @login_required
 def dashboard():
@@ -50,7 +67,12 @@ def dashboard():
         .where(Resume.user_id == current_user.id)
         .order_by(Resume.updated_at.desc(), Resume.id.desc())
     ).all()
-    return render_template("dashboard.html", resumes=resumes)
+    return render_template(
+        "dashboard.html",
+        resumes=resumes,
+        current_plan=get_current_plan(current_user.id),
+        primary_resume_id=get_primary_resume_id(current_user.id),
+    )
 
 
 @main_bp.get("/subscription")
