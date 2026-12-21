@@ -109,19 +109,6 @@ def test_downgrade_locks_non_primary_resumes_and_premium_restores_access(client,
     client.post("/subscription/switch", data={"plan": "premium"})
     client.post("/resumes/new", data={"title": "Основное резюме"})
 
-    with app.app_context():
-        user = db.session.query(User).filter_by(
-            email="subscription-lock-resumes@example.com"
-        ).one()
-        db.session.add(Subscription(
-            user_id=user.id,
-            plan="premium",
-            starts_at=utcnow(),
-            ends_at=utcnow() + timedelta(days=30),
-            status="active",
-        ))
-        db.session.commit()
-
     client.post("/resumes/new", data={"title": "Дополнительное резюме"})
     with app.app_context():
         resumes = db.session.query(Resume).order_by(Resume.id.asc()).all()
