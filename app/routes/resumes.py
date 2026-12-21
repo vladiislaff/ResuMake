@@ -14,7 +14,7 @@ from ..extensions import db
 from ..i18n import get_locale, translate as _
 from ..models import Export, Resume, Section, Subscription, Template, utcnow
 from ..storage import storage_directory
-from .main import get_current_plan
+from .main import get_current_plan, is_resume_accessible, get_primary_resume_id
 
 resumes_bp = Blueprint("resumes", __name__, url_prefix="/resumes")
 public_bp = Blueprint("public", __name__)
@@ -191,6 +191,8 @@ def get_owned_resume_or_404(resume_id):
     )
     if resume is None:
         abort(404)
+    if not is_resume_accessible(current_user.id, resume):
+        abort(403, description=_("Это резюме недоступно на текущем тарифе. Подключи Premium, чтобы снова получить к нему доступ."))
     return resume
 
 
@@ -259,7 +261,7 @@ def public_resume(slug):
             Resume.status == "published",
         )
     )
-    if resume is None:
+    if resume is None or not is_resume_accessible(resume.user_id, resume):
         abort(404)
 
     template = resume.template or get_default_template()
@@ -279,7 +281,12 @@ def index():
         select(Resume).where(Resume.user_id == current_user.id)
         .order_by(Resume.updated_at.desc(), Resume.id.desc())
     ).all()
-    return render_template("resumes/index.html", resumes=resumes)
+    return render_template(
+        "resumes/index.html",
+        resumes=resumes,
+        current_plan=get_current_plan(current_user.id),
+        primary_resume_id=get_primary_resume_id(current_user.id),
+    )
 
 
 @resumes_bp.route("/new", methods=["GET", "POST"])
